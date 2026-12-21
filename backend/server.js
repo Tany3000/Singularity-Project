@@ -21,7 +21,7 @@ const crypto = require("crypto");
 const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = path.join(__dirname, "data");
 const FRONTEND_DIR = path.join(__dirname, "..", "frontend");
-const STORE_PATH = path.join(DATA_DIR, "store.json");
+const STORE_PATH = process.env.VERCEL ? path.join("/tmp", "store.json") : path.join(DATA_DIR, "store.json");
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -70,7 +70,8 @@ const EMERGENCY_PROFILES = {
 
 function readJson(filePath, fallback) {
   try {
-    return JSON.parse(fs.readFileSync(filePath, "utf8"));
+    const raw = fs.readFileSync(filePath, "utf8").replace(/^\uFEFF/, "");
+    return JSON.parse(raw);
   } catch {
     return fallback;
   }
@@ -245,6 +246,28 @@ function sendJson(res, statusCode, data) {
 }
 
 function parseBody(req) {
+  if (req.body !== undefined && req.body !== null) {
+    if (Buffer.isBuffer(req.body)) {
+      const text = req.body.toString("utf8");
+      if (!text) return Promise.resolve({});
+      try {
+        return Promise.resolve(JSON.parse(text));
+      } catch {
+        return Promise.reject(new Error("Invalid JSON body"));
+      }
+    }
+    if (typeof req.body === "string") {
+      if (!req.body) return Promise.resolve({});
+      try {
+        return Promise.resolve(JSON.parse(req.body));
+      } catch {
+        return Promise.reject(new Error("Invalid JSON body"));
+      }
+    }
+    if (typeof req.body === "object") {
+      return Promise.resolve(req.body);
+    }
+  }
   return new Promise((resolve, reject) => {
     let raw = "";
     req.on("data", (chunk) => {
@@ -421,7 +444,7 @@ function serveStatic(reqPath, res) {
   fs.createReadStream(fullPath).pipe(res);
 }
 
-const server = http.createServer(async (req, res) => {
+async function requestHandler(req, res) {
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
       "Access-Control-Allow-Origin": "*",
@@ -443,7 +466,12 @@ const server = http.createServer(async (req, res) => {
         Connection: "keep-alive",
         "Access-Control-Allow-Origin": "*",
       });
-      res.write(`event: connected\ndata: ${JSON.stringify({ ok: true, time: nowIso() })}\n\n`);
+      res.write(`event: connected\ndata: ${JSON.stringify({ ok: true, time: nowIso(), serverless: Boolean(process.env.VERCEL) })}\n\n`);
+      if (process.env.VERCEL) {
+        res.write("retry: 60000\n\n");
+        res.end();
+        return;
+      }
       sseClients.add(res);
       req.on("close", () => sseClients.delete(res));
       return;
@@ -1174,10 +1202,16 @@ const server = http.createServer(async (req, res) => {
     console.error("Server error:", err);
     return sendJson(res, 500, { error: err.message || "Internal server error" });
   }
-});
+}
 
-server.listen(PORT, () => {
-  console.log(`\n🚑 Mumbai Emergency Routing Server running at http://localhost:${PORT}`);
-  console.log(`   API Health:   http://localhost:${PORT}/api/health`);
-  console.log(`   Zero-Install: Works with Node.js >=18 (no npm install needed)\n`);
-});
+const server = http.createServer(requestHandler);
+
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`\n🚑 Mumbai Emergency Routing Server running at http://localhost:${PORT}`);
+    console.log(`   API Health:   http://localhost:${PORT}/api/health`);
+    console.log(`   Zero-Install: Works with Node.js >=18 (no npm install needed)\n`);
+  });
+}
+
+module.exports = requestHandler;
