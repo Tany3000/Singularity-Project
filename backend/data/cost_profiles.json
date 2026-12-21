@@ -1,0 +1,171 @@
+[
+  {
+    "injury_code": "leg_ortho_surgery",
+    "label": "Non-Critical Leg / Knee / Orthopedic Surgery",
+    "urgency": "yellow",
+    "is_surgery": true,
+    "required_capabilities": ["basic_er", "xray", "blood_bank", "icu"],
+    "recommended_tests": [
+      "CBC (Complete Blood Count & Hemoglobin)",
+      "Blood Group & Cross-Match",
+      "Coagulation Profile (PT / INR, BT / CT)",
+      "Blood Sugar (Fasting / RBS & HbA1c)",
+      "Kidney & Liver Function (RFT / LFT, Creatinine)",
+      "Viral Markers (HIV, HBsAg, Anti-HCV)",
+      "ECG & Chest X-Ray (Anesthesia Fitness)",
+      "Limb X-Ray / CT Scan / Venous Doppler"
+    ],
+    "tiers": {
+      "public_bmc": { "min_inr": 2500, "max_inr": 18000, "confidence": "scheme_package", "note": "Subsidized orthopedic package; often free/covered under MJPJAY / PM-JAY" },
+      "charitable_mid": { "min_inr": 35000, "max_inr": 95000, "confidence": "indicative_estimate", "note": "Includes pre-op workup, OT, ward stay; implants billed separately" },
+      "corporate_tertiary": { "min_inr": 85000, "max_inr": 240000, "confidence": "indicative_estimate", "note": "Depends on room class, anesthesia, and surgical implants" }
+    }
+  },
+  {
+    "injury_code": "general_surgery",
+    "label": "Non-Critical General Surgery (Hernia / Appendix / Gallbladder)",
+    "urgency": "yellow",
+    "is_surgery": true,
+    "required_capabilities": ["basic_er", "blood_bank", "icu"],
+    "recommended_tests": [
+      "CBC (Complete Blood Count)",
+      "Blood Group & Typing",
+      "PT / INR (Clotting Check)",
+      "Fasting Blood Sugar & HbA1c",
+      "RFT & LFT (Kidney & Liver Panel)",
+      "Viral Markers (HIV, HBsAg, Anti-HCV)",
+      "Abdominal Ultrasound / CT (as advised)",
+      "ECG & Chest X-Ray (Pre-Anesthesia Clearance)"
+    ],
+    "tiers": {
+      "public_bmc": { "min_inr": 1500, "max_inr": 12000, "confidence": "scheme_package", "note": "Covered under MJPJAY / PM-JAY for eligible families" },
+      "charitable_mid": { "min_inr": 28000, "max_inr": 75000, "confidence": "indicative_estimate", "note": "Laparoscopic vs open surgery affects total package" },
+      "corporate_tertiary": { "min_inr": 65000, "max_inr": 175000, "confidence": "indicative_estimate", "note": "Room category and stay duration modify final bill" }
+    }
+  },
+  {
+    "injury_code": "cataract_eye_surgery",
+    "label": "Non-Critical Cataract / Eye Surgery",
+    "urgency": "green",
+    "is_surgery": true,
+    "required_capabilities": ["basic_er"],
+    "recommended_tests": [
+      "Fasting & PP Blood Sugar (Diabetes Check)",
+      "Blood Pressure & ECG (Senior Fitness)",
+      "A-Scan / Biometry (Lens Power Measurement)",
+      "Complete Eye Exam & Slit-Lamp Check",
+      "Viral Markers (if requested by center)"
+    ],
+    "tiers": {
+      "public_bmc": { "min_inr": 0, "max_inr": 4500, "confidence": "scheme_package", "note": "Free/subsidized lens under public eye camp & PM-JAY" },
+      "charitable_mid": { "min_inr": 12000, "max_inr": 35000, "confidence": "indicative_estimate", "note": "Standard monofocal IOL daycare surgery" },
+      "corporate_tertiary": { "min_inr": 30000, "max_inr": 85000, "confidence": "indicative_estimate", "note": "Premium multifocal/toric lenses cost more" }
+    }
+  },
+  {
+    "injury_code": "simple_fracture_xray",
+    "label": "Stable Fracture & X-Ray / Cast",
+    "urgency": "yellow",
+    "is_surgery": false,
+    "required_capabilities": ["basic_er", "xray"],
+    "recommended_tests": [
+      "Digital X-Ray (2 Views of Injured Limb)",
+      "Ortho Physical Assessment",
+      "CT Scan (only if complex joint fracture suspected)"
+    ],
+    "tiers": {
+      "public_bmc": { "min_inr": 200, "max_inr": 2500, "confidence": "scheme_package", "note": "Subsidized X-ray & plaster; check wait times" },
+      "charitable_mid": { "min_inr": 8000, "max_inr": 22000, "confidence": "indicative_estimate", "note": "Digital X-ray, ortho review, POP/fiber cast" },
+      "corporate_tertiary": { "min_inr": 18000, "max_inr": 45000, "confidence": "indicative_estimate", "note": "Excludes surgical implants if required" }
+    }
+  },
+  {
+    "injury_code": "minor_cut_sprain",
+    "label": "Minor Cut / Sprain / Sutures",
+    "urgency": "green",
+    "is_surgery": false,
+    "required_capabilities": ["basic_er"],
+    "recommended_tests": [
+      "Wound / Mobility Inspection",
+      "Tetanus Shot Check",
+      "X-Ray (only if bone tenderness present)"
+    ],
+    "tiers": {
+      "public_bmc": { "min_inr": 0, "max_inr": 500, "confidence": "scheme_package", "note": "Nominal OPD/casualty fee; free for eligible MJPJAY/PM-JAY holders" },
+      "charitable_mid": { "min_inr": 1500, "max_inr": 4500, "confidence": "indicative_estimate", "note": "Includes ER consultation, dressing/sutures, tetanus" },
+      "corporate_tertiary": { "min_inr": 4000, "max_inr": 12000, "confidence": "indicative_estimate", "note": "Higher night/weekend ER charges may apply" }
+    }
+  },
+  {
+    "injury_code": "fever_dehydration",
+    "label": "High Fever / Dehydration / IV Fluids",
+    "urgency": "yellow",
+    "is_surgery": false,
+    "required_capabilities": ["basic_er"],
+    "recommended_tests": [
+      "CBC (Platelets & WBC Count)",
+      "Dengue NS1 / IgM & Malaria Antigen",
+      "CRP (Infection Marker)",
+      "Urine Routine (if burning/abdominal pain)"
+    ],
+    "tiers": {
+      "public_bmc": { "min_inr": 0, "max_inr": 1800, "confidence": "scheme_package", "note": "Basic blood panel & IV drip subsidized" },
+      "charitable_mid": { "min_inr": 4500, "max_inr": 15000, "confidence": "indicative_estimate", "note": "Daycare observation, CBC/dengue panel, IV fluids" },
+      "corporate_tertiary": { "min_inr": 12000, "max_inr": 32000, "confidence": "indicative_estimate", "note": "Depends on observation hours & lab panels" }
+    }
+  },
+  {
+    "injury_code": "chest_pain_eval",
+    "label": "Mild Chest Discomfort / ECG Check",
+    "urgency": "yellow",
+    "is_surgery": false,
+    "required_capabilities": ["basic_er", "cath_lab"],
+    "recommended_tests": [
+      "12-Lead ECG (Immediate)",
+      "Troponin-I / T Blood Test",
+      "2D Echo (Heart Pumping Check)",
+      "Chest X-Ray & Lipid Profile"
+    ],
+    "tiers": {
+      "public_bmc": { "min_inr": 200, "max_inr": 3000, "confidence": "scheme_package", "note": "ECG + cardiac markers; immediate upgrade to Red if STEMI" },
+      "charitable_mid": { "min_inr": 6000, "max_inr": 18000, "confidence": "indicative_estimate", "note": "ECG, Troponin test, cardiologist review" },
+      "corporate_tertiary": { "min_inr": 15000, "max_inr": 38000, "confidence": "indicative_estimate", "note": "Excludes cath lab/angioplasty if needed" }
+    }
+  },
+  {
+    "injury_code": "moderate_burn",
+    "label": "Moderate Burn Care & Dressing",
+    "urgency": "yellow",
+    "is_surgery": false,
+    "required_capabilities": ["basic_er", "burn_unit"],
+    "recommended_tests": [
+      "Burn Depth & % Surface Area Assessment",
+      "CBC & Electrolytes Panel",
+      "Wound Swab Culture (if delayed presentation)"
+    ],
+    "tiers": {
+      "public_bmc": { "min_inr": 500, "max_inr": 4000, "confidence": "scheme_package", "note": "Specialized burn ward at KEM / Sion" },
+      "charitable_mid": { "min_inr": 12000, "max_inr": 35000, "confidence": "indicative_estimate", "note": "Initial burn dressing, fluids, pain control" },
+      "corporate_tertiary": { "min_inr": 28000, "max_inr": 70000, "confidence": "indicative_estimate", "note": "Estimated per initial stabilization visit" }
+    }
+  },
+  {
+    "injury_code": "general_checkup",
+    "label": "Senior Weakness / BP / Sugar Check",
+    "urgency": "green",
+    "is_surgery": false,
+    "required_capabilities": ["basic_er"],
+    "recommended_tests": [
+      "Fasting & PP Blood Sugar + HbA1c",
+      "CBC, Creatinine (Kidney) & Thyroid (TSH)",
+      "Lipid Profile (Cholesterol)",
+      "ECG & Blood Pressure Check",
+      "Vitamin D & B12"
+    ],
+    "tiers": {
+      "public_bmc": { "min_inr": 0, "max_inr": 800, "confidence": "scheme_package", "note": "Senior priority OPD/casualty screening" },
+      "charitable_mid": { "min_inr": 2000, "max_inr": 7000, "confidence": "indicative_estimate", "note": "Vitals, sugar, ECG & physician consultation" },
+      "corporate_tertiary": { "min_inr": 5500, "max_inr": 16000, "confidence": "indicative_estimate", "note": "Includes basic ER triage & physician review" }
+    }
+  }
+]

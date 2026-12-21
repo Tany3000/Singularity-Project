@@ -1,0 +1,7 @@
+﻿"emergency_type","label","required_capabilities","required_specialist","cost_weight"
+"cardiac","Cardiac Arrest / Severe Chest Pain (STEMI)","cath_lab; icu; blood_bank","cardiologist","0%"
+"stroke","Stroke / Sudden Weakness or Slurred Speech","neuro_ct; icu","neurosurgeon","0%"
+"trauma","Major Trauma / Accident / Heavy Bleeding","level1_trauma; blood_bank; icu","trauma_surgeon","0%"
+"obstetric","Emergency Pregnancy / Obstetric Complication","obstetric_nicu; blood_bank","obstetrician","0%"
+"burn","Severe Burn / Smoke Inhalation","burn_unit; icu","trauma_surgeon","0%"
+"general_critical","General Critical Emergency / Unconscious","icu; blood_bank","anesthetist","0%"

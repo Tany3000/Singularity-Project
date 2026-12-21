@@ -1,0 +1,2 @@
+﻿"request_id","case_id","division","origin_label","hospital_name","urgency","eta_band","status","junction_1","junction_2","junction_3","patient_pii_shared","data_status"
+"POL-SAMPLE01","EMR-SAMPLE01","Mahim Traffic Division","Dadar East, Mumbai","Hinduja Hospital","CRITICAL_RED","11-15 min","ACCEPTED_CLEARING","Dadar Main Junction (cleared)","Mahim Causeway (pending)","Mahim Hospital Approach Signal (pending)","FALSE (Zero PII)","SIMULATED"

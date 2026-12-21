@@ -1,0 +1,13 @@
+{
+  "name": "mumbai-emergency-routing-backend",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node.js backend for Mumbai readiness-aware emergency routing, live boarding-to-door stream (SSE), police green corridor, and zero-knowledge encrypted medical vault.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

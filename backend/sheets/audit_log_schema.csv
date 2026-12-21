@@ -1,0 +1,5 @@
+﻿"id","timestamp","actor","action","detail"
+"AUD-SAMPLE01","2026-12-21T05:50:00Z","system","SEED_INITIALIZED","Loaded 8 Mumbai hospitals (real OSM/BMC locations, simulated live bed telemetry)."
+"AUD-SAMPLE02","2026-12-21T06:02:15Z","dispatch","CRITICAL_AUTO_ROUTE","EMR-SAMPLE01 auto-routed to Hinduja Hospital (backup: KEM Hospital)."
+"AUD-SAMPLE03","2026-12-21T06:03:40Z","police","CORRIDOR_CLEAR_JUNCTION","POL-SAMPLE01 cleared Dadar Main Junction (zero patient PII)."
+"AUD-SAMPLE04","2026-12-21T06:05:10Z","patient","VAULT_ENCRYPTED_UPLOAD","Stored VLT-SAMPLE01 (AES-256-GCM zero-knowledge ciphertext)."

@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lilavati Hospital — ER &amp; Casualty Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --header: #343434;
+      --header-dark: #1F1F1F;
+      --canvas: #FFFFFF;
+      --subtle: #F7F7F7;
+      --white: #FFFFFF;
+      --ink: #1F2937;
+      --muted: #52525B;
+      --border: #D6CEC2;
+      --red: #B91C1C;
+      --red-soft: #FEF2F2;
+      --green: #166534;
+      --green-soft: #DCFCE7;
+      --yellow-bg: #FEF9C3;
+      --yellow-border: #A16207;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    header {
+      background: var(--header);
+      color: var(--white);
+      padding: 16px 24px;
+      border-bottom: 3px solid var(--header-dark);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .hdr-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 11px;
+      background: var(--white); color: var(--header);
+      font-size: 26px; font-weight: 900;
+      display: grid; place-items: center;
+    }
+    .brand h1 { margin: 0; font-size: 20px; line-height: 1.15; }
+    .brand p { margin: 2px 0 0; font-size: 13px; opacity: 0.9; }
+    .hdr-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hdr-links a {
+      text-decoration: none; color: #FFF;
+      border: 1.5px solid rgba(255,255,255,0.55);
+      padding: 7px 14px; border-radius: 9px;
+      font-size: 14px; font-weight: 700;
+    }
+    .hdr-links a:hover { background: rgba(255,255,255,0.14); }
+
+    .live-strip {
+      background: #F3F4F6;
+      border-bottom: 1px solid #E5E7EB;
+      color: #374151;
+      padding: 7px 24px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #16A34A; }
+
+    main { max-width: 1220px; margin: 0 auto; padding: 24px 20px 60px; }
+
+    .section-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(31,41,55,0.06);
+    }
+
+    /* TOP REMAINING BEDS SECTION */
+    .beds-top-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+    @media (max-width: 780px) {
+      .beds-top-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .bed-stat {
+      background: var(--subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .bed-stat .big {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--header);
+      line-height: 1.1;
+    }
+    .bed-stat.low .big { color: var(--red); }
+    .bed-stat .lbl { font-size: 13px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+
+    .edit-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 900px) { .edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    input[type="number"], input[type="text"] {
+      width: 100%; min-height: 42px; padding: 8px 10px;
+      border: 1.5px solid #BDB3A4; border-radius: 9px; font-size: 15px; font-weight: 700;
+      font-family: inherit;
+    }
+
+    .spec-row {
+      display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+      font-size: 14.5px; font-weight: 600;
+    }
+    .spec-row label { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--ink); font-size: 14.5px; }
+
+    /* INCOMING PATIENT CARDS */
+    .case-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-left: 7px solid var(--red);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(31,41,55,0.06);
+    }
+    .case-card.non-critical { border-left-color: var(--header); }
+    .case-card.confirmed { border-left-color: var(--green); }
+
+    .tag {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; margin: 0 6px 4px 0;
+    }
+    .tag-red { background: var(--red-soft); color: var(--red); border: 1px solid #FCA5A5; }
+    .tag-slate { background: #E2E8F0; color: var(--header-dark); border: 1px solid #94A3B8; }
+    .tag-green { background: var(--green-soft); color: var(--green); border: 1px solid #86EFAC; }
+    .tag-yellow { background: var(--yellow-bg); color: #78350F; border: 1px solid #D97706; }
+
+    .allergy-box {
+      background: var(--red-soft);
+      border: 1.5px solid #DC2626;
+      color: #7F1D1D;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 14.5px;
+      margin: 12px 0;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .info-box {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14.5px;
+    }
+    .vitals-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 10px 0;
+    }
+    @media (max-width: 600px) { .vitals-row { grid-template-columns: repeat(2, 1fr); } }
+    .v-tile {
+      background: #1E293B; color: #FFF; border-radius: 10px;
+      padding: 10px; text-align: center;
+    }
+    .v-tile .v { font-size: 20px; font-weight: 800; color: #86EFAC; }
+    .v-tile .l { font-size: 11.5px; color: #CBD5E1; font-weight: 600; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button {
+      min-height: 44px; padding: 9px 18px; border-radius: 10px;
+      border: 1.5px solid transparent; font-size: 14.5px; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+    }
+    .btn-green { background: var(--green); color: #FFF; }
+    .btn-navy { background: var(--header); color: #FFF; }
+    .btn-red { background: var(--red); color: #FFF; }
+    .btn-outline { background: #FFF; color: var(--ink); border-color: #BDB3A4; }
+
+    .empty {
+      text-align: center; padding: 34px 20px; color: var(--muted);
+      border: 1.5px dashed var(--border); border-radius: 12px; background: var(--subtle);
+    }
+
+    /* NEW: Bed Occupancy Dashboard (Full vs Remaining) */
+    .occ-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 720px) {
+      .occ-grid { grid-template-columns: 1fr; }
+    }
+    .occ-card {
+      background: var(--subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .occ-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .occ-hdr strong { font-size: 15.5px; color: var(--ink); }
+    .occ-hdr span { font-size: 13px; font-weight: 700; color: var(--muted); }
+    .occ-bar-track {
+      width: 100%;
+      height: 12px;
+      background: #DCFCE7;
+      border: 1px solid #86EFAC;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .occ-bar-full {
+      height: 100%;
+      background: #B91C1C;
+      transition: width 0.25s ease;
+    }
+    .occ-counts {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .occ-full { color: var(--red); }
+    .occ-free { color: var(--green); }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--header-dark); color: #FFF;
+      padding: 12px 18px; border-radius: 10px; font-weight: 700;
+      display: none; z-index: 999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-inner">
+      <div class="brand">
+        <div class="brand-mark">+</div>
+        <div>
+          <h1>Lilavati Hospital &amp; Research Centre</h1>
+        </div>
+      </div>
+      <div class="hdr-links">
+        <a href="index.html">Patient / Main App</a>
+        <a href="mobile.html">Mobile App</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="live-strip">
+    <span class="dot"></span>
+    <span id="sync-status">Live sync active — Bandra Reclamation (Ward H/West)</span>
+  </div>
+
+  <main>
+    <!-- 1. BEDS REMAINING SECTION RIGHT AT THE TOP -->
+    <section class="section-card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <h2 style="margin:0;font-size:20px;">Beds Remaining — Lilavati Hospital</h2>
+          <div style="font-size:13.5px;color:#52525B;">Counts update automatically when a patient is confirmed below.</div>
+        </div>
+        <span class="tag tag-slate">Single Reference Hospital (Demo)</span>
+      </div>
+
+      <div class="beds-top-grid">
+        <div class="bed-stat" id="card-cc">
+          <div class="big" id="top-cc">--</div>
+          <div class="lbl">Cardiology Casualty Beds Free</div>
+        </div>
+        <div class="bed-stat" id="card-icu">
+          <div class="big" id="top-icu">--</div>
+          <div class="lbl">ICU Beds Free</div>
+        </div>
+        <div class="bed-stat" id="card-er">
+          <div class="big" id="top-er">--</div>
+          <div class="lbl">ER / Casualty Beds Free</div>
+        </div>
+        <div class="bed-stat" id="card-vent">
+          <div class="big" id="top-vent">--</div>
+          <div class="lbl">Ventilators Free</div>
+        </div>
+      </div>
+
+      <div class="edit-grid">
+        <div>
+          <label for="ed-cc">Cardiology Casualty</label>
+          <input id="ed-cc" type="number" min="0" />
+        </div>
+        <div>
+          <label for="ed-icu">ICU Free</label>
+          <input id="ed-icu" type="number" min="0" />
+        </div>
+        <div>
+          <label for="ed-er">ER Free</label>
+          <input id="ed-er" type="number" min="0" />
+        </div>
+        <div>
+          <label for="ed-vent">Ventilators</label>
+          <input id="ed-vent" type="number" min="0" />
+        </div>
+        <div>
+          <label for="ed-phone">Contact Phone</label>
+          <input id="ed-phone" type="text" />
+        </div>
+      </div>
+
+      <div class="spec-row">
+        <span style="color:#52525B;">On-Call Specialists:</span>
+        <label><input id="sp-cardio" type="checkbox" /> Cardiologist</label>
+        <label><input id="sp-neuro" type="checkbox" /> Neurosurgeon</label>
+        <label><input id="sp-trauma" type="checkbox" /> Trauma Surgeon</label>
+        <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-navy" onclick="saveHospital()">Save Bed Updates</button>
+          <button class="btn-outline" onclick="loadData()">Refresh</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. NEW SECTION: BED OCCUPANCY DASHBOARD (FULL VS REMAINING) -->
+    <section class="section-card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <h2 style="margin:0;font-size:20px;">Hospital Bed Occupancy Dashboard (Full vs. Remaining)</h2>
+          <div style="font-size:13.5px;color:#52525B;">Red bar shows occupied (full) beds; green space shows remaining (free) beds.</div>
+        </div>
+        <span class="tag tag-slate" id="occ-overall-pct">Occupancy: --%</span>
+      </div>
+      <div id="occ-dashboard" class="occ-grid"></div>
+    </section>
+
+    <!-- 3. INCOMING AMBULANCE PATIENTS -->
+    <section class="section-card">
+      <h2 style="margin:0 0 14px;font-size:20px;">Incoming Ambulance Patients</h2>
+      <div id="incoming-list"></div>
+    </section>
+
+    <!-- 4. SHARED PATIENT MEDICAL GALLERY (VIEW & DOWNLOAD) -->
+    <section class="section-card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0;font-size:20px;">Patient Medical History Gallery</h2>
+          <div style="font-size:13.5px;color:#52525B;">Unlock with the patient's passphrase to view photos and download reports.</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <input id="hosp-vault-pass" type="password" value="family2026" placeholder="Passphrase" style="width:170px;" />
+          <button class="btn-navy" onclick="unlockHospitalGallery()">Unlock &amp; View Gallery</button>
+        </div>
+      </div>
+      <div id="hosp-gallery-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;"></div>
+    </section>
+  </main>
+
+  <div id="hosp-photo-modal" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.88);z-index:2000;align-items:center;justify-content:center;padding:20px;cursor:zoom-out;">
+    <div onclick="event.stopPropagation()" style="max-width:92vw;max-height:90vh;background:#FFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <strong id="hp-title" style="font-size:16px;">Report Preview</strong>
+        <div style="display:flex;gap:8px;">
+          <a id="hp-dl" download style="background:#1E3A5F;color:#FFF;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:14px;font-weight:700;">Download</a>
+          <button class="btn-outline" onclick="document.getElementById('hosp-photo-modal').style.display='none'">Close</button>
+        </div>
+      </div>
+      <img id="hp-img" alt="Full size patient report" style="max-width:86vw;max-height:76vh;object-fit:contain;border-radius:8px;" />
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="crypto.js"></script>
+  <script>
+    const DEMO_HOSPITAL_ID = "corp-lilavati-07";
+    let hospital = null;
+    let allCases = [];
+    let vaultItems = [];
+    let decryptedVault = {};
+    let inputsLoadedOnce = false;
+
+    function asArr(v) {
+      if (Array.isArray(v)) return v;
+      if (v === null || v === undefined || v === "") return [];
+      return [v];
+    }
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function fmtTime(iso) {
+      try { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
+      catch { return ""; }
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    async function loadData(forceInputs = false) {
+      const [hRes, cRes, vRes] = await Promise.all([fetch("/api/hospitals"), fetch("/api/cases"), fetch("/api/vault")]);
+      const hData = await hRes.json();
+      const cData = await cRes.json();
+      const vData = await vRes.json();
+      const hospitals = hData.hospitals || [];
+      hospital = hospitals.find((h) => h.hospital_id === DEMO_HOSPITAL_ID) || hospitals[0];
+      allCases = cData.cases || [];
+      vaultItems = vData.items || [];
+
+      if (hospital) {
+        const b = hospital.beds || {};
+        const ccFree = Number(b.cardiology_casualty_available ?? 0);
+        const ccTot = Number(b.cardiology_casualty_total ?? 8);
+        document.getElementById("top-cc").textContent = `${ccFree} / ${ccTot}`;
+        document.getElementById("top-icu").textContent = `${Number(b.icu_available ?? 0)} / ${Number(b.icu_total ?? 28)}`;
+        document.getElementById("top-er").textContent = `${Number(b.er_available ?? 0)} / ${Number(b.er_total ?? 24)}`;
+        document.getElementById("top-vent").textContent = Number(b.ventilators_free ?? 0);
+
+        document.getElementById("card-cc").classList.toggle("low", ccFree <= 1);
+        document.getElementById("card-icu").classList.toggle("low", Number(b.icu_available) <= 1);
+
+        renderOccupancyDashboard(b);
+
+        if (!inputsLoadedOnce || forceInputs) {
+          document.getElementById("ed-cc").value = ccFree;
+          document.getElementById("ed-icu").value = Number(b.icu_available ?? 0);
+          document.getElementById("ed-er").value = Number(b.er_available ?? 0);
+          document.getElementById("ed-vent").value = Number(b.ventilators_free ?? 0);
+          document.getElementById("ed-phone").value = hospital.phone || "";
+          const sp = hospital.specialists_on_call || {};
+          document.getElementById("sp-cardio").checked = Boolean(sp.cardiologist);
+          document.getElementById("sp-neuro").checked = Boolean(sp.neurosurgeon);
+          document.getElementById("sp-trauma").checked = Boolean(sp.trauma_surgeon);
+          inputsLoadedOnce = true;
+        }
+      }
+
+      renderCases();
+      renderHospitalGallery();
+      document.getElementById("sync-status").textContent =
+        `Live sync active — Bandra Reclamation (Ward H/West) • Updated ${new Date().toLocaleTimeString()}`;
+    }
+
+    function renderOccupancyDashboard(b) {
+      const ccTot = Number(b.cardiology_casualty_total ?? 8);
+      const ccFree = Math.min(ccTot, Math.max(0, Number(b.cardiology_casualty_available ?? 0)));
+      const icuTot = Number(b.icu_total ?? 28);
+      const icuFree = Math.min(icuTot, Math.max(0, Number(b.icu_available ?? 0)));
+      const erTot = Number(b.er_total ?? 24);
+      const erFree = Math.min(erTot, Math.max(0, Number(b.er_available ?? 0)));
+
+      const allTot = ccTot + icuTot + erTot;
+      const allFree = ccFree + icuFree + erFree;
+      const allFull = allTot - allFree;
+      const allPct = allTot > 0 ? Math.round((allFull / allTot) * 100) : 0;
+
+      document.getElementById("occ-overall-pct").textContent = `Overall Occupancy: ${allPct}% (${allFull} Full / ${allFree} Remaining)`;
+
+      const rows = [
+        { name: "Cardiology Casualty Beds", total: ccTot, free: ccFree },
+        { name: "ICU Beds", total: icuTot, free: icuFree },
+        { name: "ER / Casualty Beds", total: erTot, free: erFree },
+        { name: "All Department Beds (Combined)", total: allTot, free: allFree },
+      ];
+
+      document.getElementById("occ-dashboard").innerHTML = rows.map((r) => {
+        const full = Math.max(0, r.total - r.free);
+        const pct = r.total > 0 ? Math.round((full / r.total) * 100) : 0;
+        return `
+          <div class="occ-card">
+            <div class="occ-hdr">
+              <strong>${r.name}</strong>
+              <span>Total: ${r.total} (${pct}% full)</span>
+            </div>
+            <div class="occ-bar-track" aria-label="${r.name} occupancy bar">
+              <div class="occ-bar-full" style="width:${pct}%;"></div>
+            </div>
+            <div class="occ-counts">
+              <span class="occ-full">Full (Occupied): ${full}</span>
+              <span class="occ-free">Remaining (Free): ${r.free}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCases() {
+      const list = document.getElementById("incoming-list");
+      try {
+        if (!allCases.length) {
+          list.innerHTML = `<div class="empty">
+            <strong>No incoming patients yet.</strong><br/>
+            Dispatch a Critical or Non-Critical ambulance from the Patient or Mobile app to see it here.
+          </div>`;
+          return;
+        }
+
+        list.innerHTML = allCases.map((c) => {
+          const p = c.patient_summary || {};
+          const latest = asArr(c.vitals_stream)[0] || {};
+          const isCrit = c.mode === "CRITICAL";
+          const isConfirmed = c.hospital_acceptance === "ACCEPTED_BED_HELD" || c.hospital_acceptance === "TEAM_STAGED";
+          const stLabel = {
+            PENDING_CONFIRMATION: "Pending Confirmation",
+            ACCEPTED_BED_HELD: "Bed Confirmed",
+            TEAM_STAGED: "Team Staged",
+            DIVERT_REQUESTED: "Divert Requested",
+          }[c.hospital_acceptance] || c.hospital_acceptance;
+
+          const allergies = asArr(p.allergies);
+          const conditions = asArr(p.conditions);
+          const meds = asArr(p.medications);
+          const recTests = asArr(c.recommended_tests);
+
+          return `
+            <article class="case-card ${isConfirmed ? "confirmed" : isCrit ? "" : "non-critical"}">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;">
+                <div>
+                  <span class="tag ${isCrit ? "tag-red" : "tag-slate"}">${isCrit ? "CRITICAL" : "NON-CRITICAL"}</span>
+                  <span class="tag tag-yellow">ETA: ${esc(c.primary_eta?.eta_band || "--")}</span>
+                  <span class="tag ${isConfirmed ? "tag-green" : "tag-slate"}">${esc(stLabel)}</span>
+                  ${c.assigned_bed ? `<span class="tag tag-green">Assigned: ${esc(c.assigned_bed)}</span>` : ""}
+                  <h3 style="margin:6px 0 2px;font-size:19px;">${esc(c.case_id)} — ${esc(c.emergency_label)}</h3>
+                  <div style="font-size:13.5px;color:#52525B;">
+                    Ambulance: <strong>${esc(c.ambulance_id)}</strong> &bull; Pickup: <strong>${esc(c.origin?.label)}</strong>
+                    &bull; Routed to: <strong>${esc(c.primary_hospital?.short_name)}</strong>
+                  </div>
+                </div>
+                <div style="font-size:13px;font-weight:700;color:#52525B;text-align:right;">
+                  Shared Records: <strong>${asArr(c.shared_vault_ids).length}</strong>
+                </div>
+              </div>
+
+              <div class="allergy-box">
+                Allergy Alert: ${esc(allergies.length ? allergies.join(", ") : "None reported")}
+              </div>
+
+              <div class="info-grid">
+                <div class="info-box">
+                  <strong>Patient Details</strong>
+                  <div>Age: ${esc(p.age_bracket || "N/A")} &bull; Sex: ${esc(p.sex || "N/A")} &bull; Blood Group: <strong>${esc(p.blood_group || "N/A")}</strong></div>
+                </div>
+                <div class="info-box">
+                  <strong>History &amp; Medications</strong>
+                  <div>Conditions: ${esc(conditions.length ? conditions.join(", ") : "None")}</div>
+                  <div>Meds: ${esc(meds.length ? meds.join(", ") : "None")}</div>
+                </div>
+                ${recTests.length ? `<div class="info-box"><strong>Pre-Op Tests</strong><div style="font-size:13px;">${recTests.map((t) => esc(t)).join(" &bull; ")}</div></div>` : ""}
+              </div>
+
+              <strong style="font-size:13.5px;">Live Vitals (${fmtTime(latest.timestamp)}):</strong>
+              <div class="vitals-row">
+                <div class="v-tile"><div class="v">${esc(latest.bp || "--")}</div><div class="l">Blood Pressure</div></div>
+                <div class="v-tile"><div class="v">${esc(latest.hr ?? "--")}</div><div class="l">Heart Rate</div></div>
+                <div class="v-tile"><div class="v">${esc(latest.spo2 ?? "--")}%</div><div class="l">SpO2</div></div>
+                <div class="v-tile"><div class="v">${esc(latest.gcs || "15/15")}</div><div class="l">GCS</div></div>
+              </div>
+
+              <div class="btn-row">
+                <button class="btn-green" onclick="erAction('${c.case_id}','ACCEPT')">
+                  ${isConfirmed ? "Confirmed — Bed Reserved" : "Confirm Bed & Notify Patient"}
+                </button>
+                <button class="btn-navy" onclick="erAction('${c.case_id}','STAGE_TEAM')">Stage Specialist Team</button>
+                <button class="btn-red" onclick="erAction('${c.case_id}','DIVERT')">Divert (Full)</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+      } catch (err) {
+        list.innerHTML = `<div class="empty">Error displaying cases: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderHospitalGallery() {
+      const grid = document.getElementById("hosp-gallery-grid");
+      if (!grid) return;
+      if (!vaultItems.length) {
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">No patient gallery records uploaded yet.</div>`;
+        return;
+      }
+      grid.innerHTML = vaultItems.map((item) => {
+        const dec = decryptedVault[item.id];
+        if (dec) {
+          const isImg = dec.file_data_url && String(dec.file_mime || "").startsWith("image/");
+          return `
+            <div class="info-box" style="background:#FEF9C3;border:2px solid #A16207;display:flex;flex-direction:column;gap:8px;">
+              <span class="tag tag-green" style="width:fit-content;">Ready to View</span>
+              <strong style="font-size:16px;">${esc(dec.title || "Medical Report")}</strong>
+              <div style="font-size:12.5px;color:#52525B;">${esc(item.doc_type)} • ${esc(item.record_date)}</div>
+              ${isImg ? `<img src="${dec.file_data_url}" alt="${esc(dec.title || "Report")}" style="width:100%;max-height:170px;object-fit:cover;border-radius:8px;border:1px solid #D6CEC2;cursor:pointer;" onclick="viewHospPhoto('${item.id}')" />` : ""}
+              <div style="font-size:13.5px;">${esc(dec.notes || "No extra notes.")}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
+                ${isImg ? `<button class="btn-navy" style="min-height:38px;padding:6px 12px;font-size:13px;" onclick="viewHospPhoto('${item.id}')">View Photo</button>` : ""}
+                <button class="btn-green" style="min-height:38px;padding:6px 12px;font-size:13px;" onclick="downloadHospRecord('${item.id}')">Download</button>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="info-box" style="background:#FEF9C3;border:1.5px solid #A16207;">
+            <span class="tag tag-yellow">Locked Record</span>
+            <div style="font-weight:700;margin-top:6px;">${esc(item.id)} (${esc(item.doc_type)})</div>
+            <div style="font-size:12.5px;color:#52525B;">Date: ${esc(item.record_date)}</div>
+            <button class="btn-navy" style="min-height:36px;padding:6px 12px;font-size:13px;margin-top:10px;" onclick="unlockHospitalGallery()">Unlock to View &amp; Download</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function unlockHospitalGallery() {
+      const pass = document.getElementById("hosp-vault-pass").value;
+      if (!window.VaultCrypto) return toast("Encryption helper missing.");
+      let ok = 0;
+      for (const item of vaultItems) {
+        try {
+          decryptedVault[item.id] = await window.VaultCrypto.decryptPayload(item, pass);
+          ok++;
+        } catch {}
+      }
+      renderHospitalGallery();
+      toast(ok > 0 ? `Unlocked ${ok} record(s). You can view and download now.` : "Wrong passphrase — could not unlock records.");
+    }
+
+    function viewHospPhoto(id) {
+      const dec = decryptedVault[id];
+      if (!dec || !dec.file_data_url) return toast("No image attached.");
+      document.getElementById("hp-title").textContent = dec.title || "Medical Report";
+      document.getElementById("hp-img").src = dec.file_data_url;
+      const dl = document.getElementById("hp-dl");
+      dl.href = dec.file_data_url;
+      const ext = ((dec.file_mime || "image/png").split("/")[1] || "png").replace("jpeg", "jpg");
+      dl.download = `${(dec.title || id).replace(/[^a-z0-9-_]+/gi, "_")}.${ext}`;
+      document.getElementById("hosp-photo-modal").style.display = "flex";
+    }
+
+    function downloadHospRecord(id) {
+      const dec = decryptedVault[id];
+      const item = vaultItems.find((x) => x.id === id);
+      if (!dec) return toast("Unlock first to download.");
+      const base = (dec.title || id).replace(/[^a-z0-9-_]+/gi, "_");
+      const a = document.createElement("a");
+      if (dec.file_data_url) {
+        const ext = ((dec.file_mime || "application/octet-stream").split("/")[1] || "bin").replace("jpeg", "jpg");
+        a.href = dec.file_data_url;
+        a.download = `${base}.${ext}`;
+      } else {
+        a.href = URL.createObjectURL(new Blob([`Title: ${dec.title}\nType: ${item?.doc_type}\nDate: ${item?.record_date}\n\n${dec.notes || ""}\n`], { type: "text/plain" }));
+        a.download = `${base}.txt`;
+      }
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast("Download started.");
+    }
+
+    async function saveHospital() {
+      if (!hospital) return;
+      const payload = {
+        cardiology_casualty_available: Math.max(0, Number(document.getElementById("ed-cc").value || 0)),
+        icu_available: Math.max(0, Number(document.getElementById("ed-icu").value || 0)),
+        er_available: Math.max(0, Number(document.getElementById("ed-er").value || 0)),
+        ventilators_free: Math.max(0, Number(document.getElementById("ed-vent").value || 0)),
+        phone: document.getElementById("ed-phone").value.trim(),
+        specialists_on_call: {
+          cardiologist: document.getElementById("sp-cardio").checked,
+          neurosurgeon: document.getElementById("sp-neuro").checked,
+          trauma_surgeon: document.getElementById("sp-trauma").checked,
+        },
+        data_confidence: "live_api",
+      };
+      const res = await fetch(`/api/hospitals/${hospital.hospital_id}/beds`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        toast("Bed availability and specialist info updated.");
+        await loadData(true);
+      } else {
+        toast("Failed to save updates.");
+      }
+    }
+
+    async function erAction(caseId, action) {
+      const res = await fetch(`/api/cases/${caseId}/hospital-action`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        toast(action === "DIVERT"
+          ? "Divert status sent to ambulance."
+          : `Bed confirmed (${d.case?.assigned_bed || "reserved"}). Counts updated & patient notified.`);
+        await loadData(true);
+      }
+    }
+
+    loadData(true);
+    setInterval(() => {
+      const a = document.activeElement;
+      if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) return;
+      loadData(false);
+    }, 3000);
+    try {
+      const es = new EventSource("/api/stream");
+      es.addEventListener("case_created", () => loadData(false));
+      es.addEventListener("case_updated", () => loadData(true));
+      es.addEventListener("hospitals_updated", () => loadData(true));
+    } catch {}
+  </script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+﻿"case_id","ephemeral_token","mode","emergency_type","ambulance_id","origin_label","primary_hospital_id","backup_hospital_id","eta_band","hospital_acceptance","age_bracket","sex","blood_group","allergies","latest_bp","latest_hr","latest_spo2","latest_gcs","shared_vault_count","data_status"
+"EMR-SAMPLE01","tok_a1b2c3d4e5f6","CRITICAL","cardiac","MH-01-108-412","Dadar East, Mumbai","corp-hinduja-06","bmc-kem-01","11-15 min","ACCEPTED_BED_HELD","60-70","M","O+","Penicillin","96/62","112","93","14/15","2","SIMULATED"
+"NCB-SAMPLE02","tok_98f7e6d5c4b3","NON_CRITICAL","leg_ortho_surgery","MH-01-AMB-308","Bandra West, Mumbai","bmc-kem-01","","16-20 min","PENDING_CONFIRMATION","55-65","F","B+","None reported","124/80","78","98","15/15","1","SIMULATED"

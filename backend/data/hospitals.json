@@ -1,0 +1,57 @@
+﻿[
+{
+    "hospital_id":  "corp-lilavati-07",
+    "name":  "Lilavati Hospital \u0026 Research Centre",
+    "short_name":  "Lilavati Hospital",
+    "tier":  "corporate_tertiary",
+    "tier_label":  "Corporate / Tertiary Private",
+    "cost_symbol":  "₹₹₹",
+    "ward":  "H/West",
+    "area":  "Bandra West",
+    "address":  "A-791, Bandra Reclamation, Mumbai 400050",
+    "police_division":  "Bandra Traffic Division",
+    "phone":  "022-26568000",
+    "lat":  19.0510,
+    "lng":  72.8286,
+    "corridor":  "western_suburbs",
+    "location_source":  "real_osm_bmc",
+    "capabilities":  [
+                         "cath_lab",
+                         "neuro_ct",
+                         "level1_trauma",
+                         "blood_bank",
+                         "icu",
+                         "obstetric_nicu",
+                         "basic_er",
+                         "xray"
+                     ],
+    "schemes":  [
+                    "Cashless TPA",
+                    "Corporate Insurance"
+                ],
+    "data_confidence":  "live_api",
+    "data_confidence_label":  "Live Feed (Simulated API)",
+    "beds":  {
+                 "er_total":  24,
+                 "er_available":  5,
+                 "icu_total":  28,
+                 "icu_available":  5,
+                 "cardiology_casualty_total":  8,
+                 "cardiology_casualty_available":  5,
+                 "ventilators_free":  4,
+                 "general_available":  10
+             },
+    "specialists_on_call":  {
+                                "cardiologist":  true,
+                                "neurosurgeon":  true,
+                                "trauma_surgeon":  true,
+                                "obstetrician":  true,
+                                "anesthetist":  true
+                            },
+    "door_to_treatment_min":  5,
+    "reliability_score":  0.96,
+    "transfer_risk_rate":  0.02,
+    "last_updated":  "2026-12-21T05:52:00Z",
+    "ttl_seconds":  300
+}
+]

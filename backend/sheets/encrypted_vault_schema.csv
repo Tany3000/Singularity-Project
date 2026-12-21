@@ -1,0 +1,2 @@
+﻿"id","cipher","kdf","doc_type","record_date","mime_type","iv_b64","salt_b64","ciphertext_b64","plaintext_exposed","notes"
+"VLT-SAMPLE01","AES-256-GCM","PBKDF2-SHA256-120000","ecg","2026-12-21","application/json","<12-byte random IV base64>","<16-byte random salt base64>","<unreadable encrypted payload base64>","FALSE","Encrypted client-side in browser before upload; breach-proof"

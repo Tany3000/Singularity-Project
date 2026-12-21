@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Mobile App — Mumbai Emergency Route</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --header: #343434;
+      --header-dark: #1F1F1F;
+      --red: #B91C1C;
+      --red-dark: #7F1D1D;
+      --red-soft: #FEF2F2;
+      --white: #FFFFFF;
+      --ink: #1F2937;
+      --muted: #52525B;
+      --yellow-bg: #FEF9C3;
+      --yellow-strong: #FACC15;
+      --yellow-border: #A16207;
+      --green: #166534;
+      --green-soft: #DCFCE7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+      background: #2C353F;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 12px 32px;
+    }
+    .preview-bar {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: #F9FAFB;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .preview-bar a {
+      color: var(--yellow-strong);
+      text-decoration: none;
+      border: 1.5px solid var(--yellow-strong);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .phone {
+      width: 100%;
+      max-width: 400px;
+      height: 770px;
+      background: #FFFFFF;
+      border-radius: 36px;
+      border: 10px solid #0F172A;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+    .phone-status {
+      background: var(--header-dark);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 18px;
+      display: flex;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .phone-header {
+      background: var(--header);
+      color: #FFF;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .plus {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #FFF;
+      color: var(--red);
+      font-size: 24px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .phone-header h1 { margin: 0; font-size: 18px; line-height: 1.15; }
+    .phone-header div.sub { font-size: 11px; opacity: 0.92; }
+    .phone-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 13px 22px;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .big-btn {
+      width: 100%;
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 12px;
+      text-align: left;
+      cursor: pointer;
+      border: 3px solid transparent;
+      font-family: inherit;
+      box-shadow: 0 6px 18px rgba(17, 24, 39, 0.08);
+    }
+    .big-red { background: linear-gradient(155deg, #DC2626, #991B1B); color: #FFF; border-color: #7F1D1D; }
+    .big-white { background: #FFF; color: var(--ink); border-color: var(--red); }
+    .big-yellow { background: linear-gradient(135deg, var(--yellow-bg), #FEF08A); color: #451A03; border-color: var(--yellow-border); border-left: 8px solid var(--yellow-border); }
+    .big-btn h2 { margin: 6px 0 4px; font-size: 22px; font-weight: 900; line-height: 1.15; }
+    .big-btn p { margin: 0; font-size: 14px; line-height: 1.4; }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 2px 3px 2px 0;
+    }
+    .pill-white { background: #FFF; color: var(--red-dark); }
+    .pill-red { background: var(--red-soft); color: var(--red-dark); border: 1px solid var(--red); }
+    .pill-dark { background: var(--ink); color: var(--yellow-strong); }
+    .pill-green { background: var(--green-soft); color: var(--green); border: 1px solid #86EFAC; }
+    .pill-yellow { background: var(--yellow-bg); color: #78350F; border: 1px solid #D97706; }
+
+    .m-card {
+      background: #FFF;
+      border: 2px solid #E5E7EB;
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+    .m-card-red { border-color: var(--red); }
+    .m-card-yellow { background: var(--yellow-bg); border-color: var(--yellow-border); }
+    .m-card h3 { margin: 0 0 6px; font-size: 16.5px; }
+    .kpi-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .kpi-tile { background: #F5F6F8; border: 1.5px solid #E5E7EB; border-radius: 12px; padding: 9px 7px; text-align: center; overflow: hidden; }
+    .kpi-tile .v { font-size: 15px; font-weight: 900; color: var(--red-dark); word-break: break-word; }
+    .kpi-tile .l { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+    .m-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .m-btn-red { background: var(--red); color: #FFF; }
+    .m-btn-green { background: var(--green); color: #FFF; }
+    .m-btn-dark { background: var(--ink); color: #FFF; }
+    .m-btn-white { background: #FFF; color: var(--red-dark); border-color: var(--red); }
+    .m-btn-yellow { background: var(--yellow-strong); color: var(--ink); border-color: var(--yellow-border); }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 42px;
+      border: 2px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 14.5px;
+      font-family: inherit;
+      margin-top: 3px;
+      margin-bottom: 9px;
+      background: #FFF;
+    }
+    label { font-size: 12.5px; font-weight: 800; color: #374151; }
+
+    .tests-ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; color: #451A03; }
+    .tests-ul li { margin-bottom: 4px; }
+
+    .score-bar-bg { width: 100%; height: 9px; background: #E5E7EB; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+    .score-bar-fill { height: 100%; border-radius: 999px; }
+
+    .chat-list { display: flex; flex-direction: column; gap: 8px; max-height: 350px; overflow-y: auto; margin-bottom: 10px; }
+    .bubble { padding: 10px 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; white-space: pre-line; max-width: 88%; }
+    .bubble.bot { background: #FFF; border: 1.5px solid #FCA5A5; align-self: flex-start; }
+    .bubble.user { background: var(--red); color: #FFF; align-self: flex-end; }
+
+    .m-nav {
+      flex-shrink: 0;
+      height: 66px;
+      background: #FFF;
+      border-top: 2.5px solid var(--red);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .m-nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .m-nav button .i { font-size: 18px; }
+    .m-nav button.active { color: var(--red-dark); background: var(--red-soft); }
+
+    @media (max-width: 460px) {
+      body { padding: 0; background: #F5F6F8; }
+      .preview-bar { display: none; }
+      .phone { max-width: 100%; height: 100vh; border: none; border-radius: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <span>📱 Mobile Version</span>
+    <div>
+      <a href="hospital.html">🏥 ER App</a>
+      <a href="index.html">← Desktop</a>
+    </div>
+  </div>
+
+  <div class="phone">
+    <div class="phone-status">
+      <span>9:41</span>
+      <span>108 Emergency • 5G</span>
+    </div>
+    <header class="phone-header">
+      <div class="plus">+</div>
+      <div>
+        <h1>Mumbai Emergency</h1>
+      </div>
+    </header>
+
+    <main class="phone-body">
+      <!-- HOME -->
+      <section id="ms-home" class="screen active">
+        <p style="margin:0 0 10px;font-size:14.5px;font-weight:700;color:#374151;text-align:center;">
+          Tap one clear option below:
+        </p>
+
+        <button class="big-btn big-red" onclick="triggerMobileCritical()">
+          <span class="pill pill-white">🚨 Immediate Emergency</span>
+          <h2>CRITICAL</h2>
+          <p>Calls 108 ambulance &amp; auto-routes to the best ready hospital. No choice needed.</p>
+        </button>
+
+        <button class="big-btn big-white" onclick="showMS('costs')">
+          <span class="pill pill-red">₹ Budget, Surgery Tests &amp; Booking</span>
+          <h2>NON-CRITICAL</h2>
+          <p>Compare hospital bills, see <strong>required pre-surgery tests</strong>, and <strong>book a non-critical ambulance</strong>.</p>
+        </button>
+
+        <button class="big-btn big-yellow" onclick="showMS('vault')">
+          <span class="pill pill-dark">Medical Gallery</span>
+          <h2>My Medical Gallery</h2>
+          <p>Save, view, and download prescriptions &amp; reports safely on your phone.</p>
+        </button>
+
+        <button class="m-btn m-btn-white" onclick="showMS('search')">🔍 Search Hospitals &amp; Match Score</button>
+      </section>
+
+      <!-- CRITICAL / BOOKED RESULT -->
+      <section id="ms-critical" class="screen">
+        <!-- BED CONFIRMATION NOTIFICATION (MOBILE) -->
+        <div id="mc-confirm-box" class="m-card" style="display:none;background:#DCFCE7;border:2.5px solid #166534;color:#14532D;">
+          <strong style="font-size:15.5px;display:block;">Bed Confirmed — You may proceed now</strong>
+          <div id="mc-confirm-text" style="font-size:13px;margin-top:4px;font-weight:600;"></div>
+          <div class="kpi-2" style="margin-top:8px;">
+            <div class="kpi-tile" style="background:#FFF;"><div class="v" id="mc-dash-cc" style="color:#1E3A5F;">--</div><div class="l">Cardiology Casualty</div></div>
+            <div class="kpi-tile" style="background:#FFF;"><div class="v" id="mc-dash-icu" style="color:#1E3A5F;">--</div><div class="l">ICU Free</div></div>
+          </div>
+        </div>
+
+        <div class="m-card m-card-red" style="background:#FEF2F2;">
+          <span class="pill pill-red" id="mc-mode-pill">108 Dispatched • Live Stream On</span>
+          <h3 id="mc-hosp" style="margin-top:8px;color:#8E0000;font-size:19px;">Auto-routing...</h3>
+          <div id="mc-sub" style="font-size:13px;color:#374151;"></div>
+          <div class="kpi-2">
+            <div class="kpi-tile"><div class="v" id="mc-eta">--</div><div class="l">ETA Band</div></div>
+            <div class="kpi-tile"><div class="v" id="mc-status">Pending ER</div><div class="l">ER Status</div></div>
+            <div class="kpi-tile"><div class="v" id="mc-dist">--</div><div class="l">Distance</div></div>
+            <div class="kpi-tile"><div class="v" id="mc-backup">--</div><div class="l">Backup / Budget</div></div>
+          </div>
+          <div id="mc-crit-actions">
+            <a href="tel:108" class="m-btn m-btn-yellow">📞 Call 108 Now</a>
+            <button class="m-btn m-btn-red" onclick="requestMobilePolice()">👮 Request Green Corridor</button>
+            <button class="m-btn m-btn-white" onclick="pivotMobile()">🔁 Pivot to Backup Hospital</button>
+          </div>
+          <a href="hospital.html" class="m-btn m-btn-dark" style="margin-top:10px;">🏥 View Live on Hospital ER App</a>
+        </div>
+        <div id="mc-msg" style="font-size:13.5px;font-weight:700;color:#15803D;text-align:center;"></div>
+      </section>
+
+      <!-- NON-CRITICAL: COSTS, PRE-SURGERY TESTS & AMBULANCE BOOKING -->
+      <section id="ms-costs" class="screen">
+        <div class="m-card m-card-red">
+          <h3>₹ Non-Critical Care &amp; Ambulance Booking</h3>
+          <label for="m-injury">Reason / Surgery Type</label>
+          <select id="m-injury" onchange="loadMobileCosts()"></select>
+          <label for="m-scheme">Scheme / Filter</label>
+          <select id="m-scheme" onchange="loadMobileCosts()">
+            <option value="">All Hospitals</option>
+            <option value="MJPJAY">MJPJAY Eligible</option>
+            <option value="PM-JAY">PM-JAY Eligible</option>
+          </select>
+          <label for="m-origin">Pickup Area (for Ambulance)</label>
+          <select id="m-origin">
+            <option value="19.0178,72.8478,Dadar East, Mumbai">Dadar East</option>
+            <option value="19.0596,72.8295,Bandra West, Mumbai">Bandra West</option>
+            <option value="19.0760,72.8777,Kurla West, Mumbai">Kurla West</option>
+            <option value="19.1197,72.8464,Andheri Station, Mumbai">Andheri Station</option>
+          </select>
+          <label for="m-allergies">Known Allergies (Sent to Hospital)</label>
+          <input id="m-allergies" type="text" value="None reported" />
+        </div>
+
+        <!-- REQUIRED TESTS CHECKLIST CARD -->
+        <div class="m-card m-card-yellow" id="m-tests-card">
+          <h3>🧪 Recommended Tests Before This Visit / Surgery</h3>
+          <div style="font-size:12.5px;font-weight:700;color:#78350F;">Confirm final list with your doctor/surgeon:</div>
+          <ul id="m-tests-list" class="tests-ul"></ul>
+        </div>
+
+        <div id="m-cost-list"></div>
+      </section>
+
+      <!-- HOSPITAL SEARCH + PARAMETER MATCH SCORE -->
+      <section id="ms-search" class="screen">
+        <div class="m-card m-card-red">
+          <h3>🔍 Search Hospitals &amp; Match Score</h3>
+          <label for="ms-q">Hospital Name or Area</label>
+          <input id="ms-q" type="text" placeholder="e.g., KEM, Bandra, Sion, Lilavati..." oninput="runMobileSearch()" />
+          <label for="ms-need">Required Check Preset</label>
+          <select id="ms-need" onchange="runMobileSearch()">
+            <option value="basic_er,xray,blood_bank,icu">Non-Critical Surgery / Ortho</option>
+            <option value="cath_lab,icu,blood_bank">Cardiac / Heart Care</option>
+            <option value="neuro_ct,icu">Stroke / Neuro Care</option>
+            <option value="level1_trauma,blood_bank,icu">Major Trauma / Accident</option>
+            <option value="burn_unit,icu">Burn Care</option>
+          </select>
+        </div>
+        <div id="ms-search-results"></div>
+      </section>
+
+      <!-- MEDICAL GALLERY -->
+      <section id="ms-vault" class="screen">
+        <div class="m-card m-card-yellow">
+          <h3>Medical History Gallery</h3>
+          <p style="font-size:12.5px;margin:0 0 8px;color:#451A03;">Save, view, and download your prescriptions and photos.</p>
+          <label>Secret Passphrase</label>
+          <input id="mv-pass" type="password" value="family2026" />
+          <label>Report Title</label>
+          <input id="mv-title" type="text" placeholder="e.g., Pre-Surgery Blood Test" />
+          <label>Summary / Notes</label>
+          <textarea id="mv-notes" rows="2" placeholder="e.g., Hemoglobin 12.8, cleared for surgery"></textarea>
+          <button class="m-btn m-btn-dark" onclick="saveMobileVault()">Save Record</button>
+          <button class="m-btn m-btn-yellow" onclick="unlockMobileVault()">Unlock &amp; View All</button>
+        </div>
+        <div id="mv-list"></div>
+      </section>
+
+      <!-- CHATBOT -->
+      <section id="ms-chat" class="screen">
+        <div class="m-card">
+          <h3>💬 Health Helper</h3>
+          <div id="m-chat-list" class="chat-list">
+            <div class="bubble bot">Namaste! Ask me which tests to do before surgery, PM-JAY hospitals, expected bills, or your Medical History Gallery.</div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <span class="pill pill-yellow" style="cursor:pointer;" onclick="sendMobileChat('Which tests should I do before non critical leg surgery?')">Pre-surgery tests?</span>
+            <span class="pill pill-yellow" style="cursor:pointer;" onclick="sendMobileChat('Which hospitals accept PM-JAY?')">PM-JAY?</span>
+          </div>
+          <input id="m-chat-in" type="text" placeholder="Type your question..." />
+          <button class="m-btn m-btn-red" onclick="sendMobileChat()">Send Message</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="m-nav">
+      <button class="active" data-ms="home" onclick="showMS('home')"><span class="i">🏠</span><span>Home</span></button>
+      <button data-ms="costs" onclick="showMS('costs')"><span class="i">₹</span><span>Costs</span></button>
+      <button data-ms="search" onclick="showMS('search')"><span class="i">🔍</span><span>Search</span></button>
+      <button data-ms="vault" onclick="showMS('vault')"><span class="i">🔒</span><span>Vault</span></button>
+      <button data-ms="chat" onclick="showMS('chat')"><span class="i">💬</span><span>Helper</span></button>
+    </nav>
+  </div>
+
+  <script src="crypto.js"></script>
+  <script>
+    let mCase = null;
+    const shortStatus = (s) => ({
+      PENDING_CONFIRMATION: "Pending ER",
+      ACCEPTED_BED_HELD: "Bed Held ✓",
+      TEAM_STAGED: "Team Staged ✓",
+      DIVERT_REQUESTED: "Divert!",
+    }[s] || s);
+
+    function showMS(name) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById("ms-" + name).classList.add("active");
+      document.querySelectorAll(".m-nav button").forEach((b) => b.classList.toggle("active", b.dataset.ms === name));
+      if (name === "costs") loadMobileCosts();
+      if (name === "search") runMobileSearch();
+      if (name === "vault") loadMobileVault();
+    }
+
+    async function triggerMobileCritical() {
+      showMS("critical");
+      const res = await fetch("/api/route/critical", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ emergency_type: "cardiac", origin_lat: 19.0178, origin_lng: 72.8478, origin_label: "Dadar East, Mumbai" }),
+      });
+      const data = await res.json();
+      renderMobileCase(data.case);
+    }
+
+    function renderMobileCase(c) {
+      mCase = c;
+      const isCrit = c.mode === "CRITICAL";
+      document.getElementById("mc-mode-pill").textContent = isCrit ? "108 Dispatched • Live Stream On" : "Non-Critical Ambulance Booked ✓";
+      document.getElementById("mc-hosp").textContent = c.primary_hospital.name;
+      document.getElementById("mc-sub").textContent = `${c.ambulance_id} • ${c.emergency_label}`;
+      document.getElementById("mc-eta").textContent = c.primary_eta.eta_band;
+      document.getElementById("mc-status").textContent = shortStatus(c.hospital_acceptance);
+      document.getElementById("mc-dist").textContent = c.primary_eta.distance_km + " km";
+      document.getElementById("mc-backup").textContent = isCrit
+        ? (c.backup_hospital ? c.backup_hospital.short_name : "None")
+        : (c.estimated_cost_band || "--");
+      document.getElementById("mc-crit-actions").style.display = isCrit ? "block" : "none";
+      const isConfirmed = c.hospital_acceptance === "ACCEPTED_BED_HELD" || c.hospital_acceptance === "TEAM_STAGED";
+      const cBox = document.getElementById("mc-confirm-box");
+      if (isConfirmed && cBox) {
+        const b = c.primary_hospital?.beds || {};
+        cBox.style.display = "block";
+        document.getElementById("mc-confirm-text").textContent =
+          c.confirmation_message || `Assigned bed: ${c.assigned_bed || "Reserved"} at ${c.primary_hospital.short_name}.`;
+        document.getElementById("mc-dash-cc").textContent = `${b.cardiology_casualty_available ?? 0} / ${b.cardiology_casualty_total ?? 8}`;
+        document.getElementById("mc-dash-icu").textContent = `${b.icu_available ?? 0} / ${b.icu_total ?? 28}`;
+      } else if (cBox) {
+        cBox.style.display = "none";
+      }
+
+      document.getElementById("mc-msg").textContent = isCrit
+        ? ""
+        : "Shared live with receiving Hospital ER.";
+    }
+
+    // Live polling on mobile so bed confirmation notification pops up immediately
+    setInterval(async () => {
+      if (!mCase) return;
+      try {
+        const res = await fetch("/api/cases");
+        const data = await res.json();
+        const fresh = (data.cases || []).find((x) => x.case_id === mCase.case_id);
+        if (fresh) renderMobileCase(fresh);
+      } catch {}
+    }, 3500);
+
+    async function bookNonCriticalMobile(hospitalId, hospName) {
+      const [lat, lng, ...lbl] = document.getElementById("m-origin").value.split(",");
+      const injuryCode = document.getElementById("m-injury").value;
+      const allergies = document.getElementById("m-allergies").value;
+      const res = await fetch("/api/route/non-critical/book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          hospital_id: hospitalId,
+          injury_code: injuryCode,
+          origin_lat: Number(lat),
+          origin_lng: Number(lng),
+          origin_label: lbl.join(","),
+          allergies,
+          pickup_time: "Standard Pickup (Within 20 min)",
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showMS("critical");
+        renderMobileCase(data.case);
+      } else {
+        alert(data.error || "Could not book ambulance.");
+      }
+    }
+
+    async function requestMobilePolice() {
+      if (!mCase) return;
+      const res = await fetch("/api/police/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ case_id: mCase.case_id }),
+      });
+      const data = await res.json();
+      document.getElementById("mc-msg").textContent = `✅ Green Corridor sent to ${data.request.division} (zero PII).`;
+    }
+
+    async function pivotMobile() {
+      if (!mCase) return;
+      const res = await fetch(`/api/cases/${mCase.case_id}/pivot`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: "Mobile one-tap pivot" }),
+      });
+      const data = await res.json();
+      renderMobileCase(data.case);
+      document.getElementById("mc-msg").textContent = `🔁 Pivoted to ${data.case.primary_hospital.short_name}!`;
+    }
+
+    async function initInjuries() {
+      const res = await fetch("/api/cost-profiles");
+      const data = await res.json();
+      document.getElementById("m-injury").innerHTML = (data.profiles || [])
+        .map((p) => `<option value="${p.injury_code}">${p.label}</option>`).join("");
+    }
+
+    async function loadMobileCosts() {
+      const injury = document.getElementById("m-injury").value || "leg_ortho_surgery";
+      const scheme = document.getElementById("m-scheme").value;
+      const res = await fetch("/api/route/non-critical", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ injury_code: injury, max_budget: 500000, max_radius_km: 25, scheme }),
+      });
+      const data = await res.json();
+      const tests = data.recommended_tests || [];
+      document.getElementById("m-tests-list").innerHTML = tests.length
+        ? tests.map((t) => `<li>${t}</li>`).join("")
+        : `<li>Standard clinical check by duty doctor.</li>`;
+
+      document.getElementById("m-cost-list").innerHTML = (data.options || []).map((o) => `
+        <div class="m-card" style="border-left:6px solid ${o.hospital.cost_symbol === "₹" ? "#15803D" : "#C62828"};">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+            <strong style="font-size:15.5px;">${o.hospital.short_name}</strong>
+            <span class="pill pill-green">${o.hospital.cost_symbol}</span>
+          </div>
+          <div style="font-size:12.5px;color:#4B5563;margin:2px 0 5px;">${o.hospital.area} • ${o.eta.eta_band}</div>
+          <div style="font-size:18px;font-weight:900;color:#8E0000;">₹${o.cost.min_inr.toLocaleString("en-IN")} – ₹${o.cost.max_inr.toLocaleString("en-IN")}</div>
+          <div style="font-size:12px;color:#4B5563;margin-top:3px;">${o.cost.note}</div>
+          <button class="m-btn m-btn-red" onclick="bookNonCriticalMobile('${o.hospital.hospital_id}','${o.hospital.short_name}')">
+            🚑 Book Non-Critical Ambulance
+          </button>
+        </div>
+      `).join("") || `<div class="m-card">No matching hospitals found for this filter.</div>`;
+    }
+
+    async function runMobileSearch() {
+      const q = document.getElementById("ms-q").value.trim();
+      const req = document.getElementById("ms-need").value;
+      const res = await fetch(`/api/hospitals/search?q=${encodeURIComponent(q)}&required=${encodeURIComponent(req)}`);
+      const data = await res.json();
+      document.getElementById("ms-search-results").innerHTML = (data.results || []).map((r) => {
+        const barColor = r.match_pct >= 80 ? "#15803D" : r.match_pct >= 55 ? "#D97706" : "#C62828";
+        return `
+          <div class="m-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+              <strong>${r.hospital.short_name}</strong>
+              <span class="pill ${r.match_pct >= 80 ? "pill-green" : "pill-yellow"}">${r.passed_count}/${r.total_count} PASS (${r.match_pct}%)</span>
+            </div>
+            <div style="font-size:12px;color:#4B5563;">${r.hospital.area} • Ward ${r.hospital.ward} • ${r.hospital.cost_symbol}</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:${r.match_pct}%;background:${barColor};"></div></div>
+            <div>
+              ${r.parameters.map((p) => `<span class="pill ${p.passed ? "pill-green" : "pill-red"}">${p.passed ? "✓" : "✕"} ${p.label}</span>`).join("")}
+            </div>
+          </div>
+        `;
+      }).join("") || `<div class="m-card">No hospitals matched "${q}".</div>`;
+    }
+
+    async function saveMobileVault() {
+      const pass = document.getElementById("mv-pass").value;
+      const title = document.getElementById("mv-title").value.trim() || "Medical Note";
+      const notes = document.getElementById("mv-notes").value.trim();
+      const encrypted = await window.VaultCrypto.encryptPayload({ title, notes }, pass);
+      await fetch("/api/vault", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...encrypted, doc_type: "prescription", record_date: new Date().toISOString().slice(0, 10) }),
+      });
+      document.getElementById("mv-title").value = "";
+      document.getElementById("mv-notes").value = "";
+      loadMobileVault();
+    }
+
+    let mVaultItems = [];
+    let mDecrypted = {};
+
+    async function loadMobileVault() {
+      const res = await fetch("/api/vault");
+      const data = await res.json();
+      mVaultItems = data.items || [];
+      renderMobileVault();
+    }
+
+    async function unlockMobileVault() {
+      const pass = document.getElementById("mv-pass").value;
+      for (const item of mVaultItems) {
+        try {
+          mDecrypted[item.id] = await window.VaultCrypto.decryptPayload(item, pass);
+        } catch {}
+      }
+      renderMobileVault();
+    }
+
+    function downloadMobileRecord(id) {
+      const dec = mDecrypted[id];
+      const item = mVaultItems.find((x) => x.id === id);
+      if (!dec) return alert("Unlock first to download.");
+      const base = (dec.title || id).replace(/[^a-z0-9-_]+/gi, "_");
+      const a = document.createElement("a");
+      if (dec.file_data_url) {
+        const ext = ((dec.file_mime || "image/png").split("/")[1] || "png").replace("jpeg", "jpg");
+        a.href = dec.file_data_url;
+        a.download = `${base}.${ext}`;
+      } else {
+        a.href = URL.createObjectURL(new Blob([`Title: ${dec.title}\nType: ${item?.doc_type}\nDate: ${item?.record_date}\n\n${dec.notes || ""}\n`], { type: "text/plain" }));
+        a.download = `${base}.txt`;
+      }
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function renderMobileVault() {
+      document.getElementById("mv-list").innerHTML = mVaultItems.map((i) => {
+        const dec = mDecrypted[i.id];
+        if (dec) {
+          const isImg = dec.file_data_url && String(dec.file_mime || "").startsWith("image/");
+          return `
+            <div class="m-card m-card-yellow">
+              <span class="pill pill-green">Unlocked</span>
+              <div style="font-weight:800;margin-top:4px;">${dec.title || i.id}</div>
+              <div style="font-size:12px;color:#451A03;">${i.doc_type} • ${i.record_date}</div>
+              ${isImg ? `<img src="${dec.file_data_url}" style="width:100%;max-height:170px;object-fit:cover;border-radius:8px;margin-top:6px;" />` : ""}
+              <div style="font-size:13px;margin-top:4px;">${dec.notes || ""}</div>
+              <button class="m-btn m-btn-dark" onclick="downloadMobileRecord('${i.id}')">Download</button>
+            </div>
+          `;
+        }
+        return `
+          <div class="m-card m-card-yellow">
+            <span class="pill pill-dark">Locked</span>
+            <div style="font-weight:800;margin-top:6px;">${i.id} • ${i.doc_type}</div>
+            <button class="m-btn m-btn-yellow" onclick="unlockMobileVault()">Unlock to View &amp; Download</button>
+          </div>
+        `;
+      }).join("") || `<div class="m-card">No records yet. Save one above!</div>`;
+    }
+
+    async function sendMobileChat(preset) {
+      const inp = document.getElementById("m-chat-in");
+      const msg = (preset || inp.value).trim();
+      if (!msg) return;
+      if (!preset) inp.value = "";
+      const list = document.getElementById("m-chat-list");
+      list.innerHTML += `<div class="bubble user">${msg}</div>`;
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: msg }),
+      });
+      const data = await res.json();
+      list.innerHTML += `<div class="bubble bot">${data.reply}</div>`;
+      list.scrollTop = list.scrollHeight;
+    }
+
+    initInjuries();
+  </script>
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mumbai Golden-Hour Emergency Routing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Go to Home">
+        <div class="brand-icon">+</div>
+        <div>
+          <h1>Mumbai Emergency Route</h1>
+        </div>
+      </div>
+      <nav class="role-nav" aria-label="Main navigation">
+        <button class="nav-btn active" data-view="home">Home</button>
+        <button class="nav-btn" data-view="search">Search Hospitals</button>
+        <button class="nav-btn" data-view="police">Police Traffic</button>
+        <button class="nav-btn" data-view="vault">Medical Vault</button>
+        <button class="nav-btn" data-view="demo">Demo &amp; Data</button>
+        <a class="nav-btn" href="hospital.html">Hospital App</a>
+        <a class="nav-btn nav-btn-mobile-link" href="mobile.html">Mobile View</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="disclosure-bar">
+    DATA: <strong>REAL</strong> BMC/OSM hospital locations &amp; OSRM roads &nbsp;•&nbsp;
+    <strong>SIMULATED</strong> live beds/ICU, traffic/flood alerts, police actions &amp; sample vitals
+  </div>
+  <div id="hazard-banner" class="hazard-banner" style="display:none;"></div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="container">
+    <!-- ============ 1. OPENING HOME SCREEN (2 OPTIONS + YELLOW VAULT) ============ -->
+    <section id="view-home" class="view active">
+      <div class="home-hero">
+        <h2>How can we help you right now?</h2>
+        <p>Tap one clear option below. Simple, fast, and easy to read.</p>
+      </div>
+
+      <div class="choice-grid">
+        <button id="open-critical-btn" class="choice-card choice-critical" type="button">
+          <span class="choice-badge">Immediate Emergency</span>
+          <h3>CRITICAL</h3>
+          <p>Calls the local <strong>108 ambulance</strong> right away and automatically shares the route to the <strong>best-matching ready hospital</strong> — no need to choose a hospital.</p>
+          <div class="choice-cta">
+            <span>Call Ambulance &amp; Auto-Route</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </button>
+
+        <button id="open-noncritical-btn" class="choice-card choice-noncritical" type="button">
+          <span class="choice-badge">Budget &amp; Expenses</span>
+          <h3>NON-CRITICAL</h3>
+          <p>Compare <strong>expected hospital expenses</strong> near you within your budget, plus <strong>MJPJAY / PM-JAY / cashless</strong> eligibility and pre-surgery tests.</p>
+          <div class="choice-cta">
+            <span>Compare Hospital Costs</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- HIGHLIGHTED MEDICAL HISTORY GALLERY BOX -->
+      <div class="yellow-vault-box">
+        <div class="yellow-vault-header">
+          <div class="yellow-vault-title">
+            <div>
+              <h3>My Medical History Gallery</h3>
+              <p class="yellow-vault-desc">
+                Store prescriptions, lab reports, X-rays &amp; discharge summaries — <strong>protected with AES-256 encryption</strong> so records stay safe even in a database breach.
+              </p>
+            </div>
+          </div>
+          <div class="yellow-vault-actions">
+            <button id="open-vault-from-home" class="btn btn-dark" type="button">Open Gallery →</button>
+          </div>
+        </div>
+        <div class="yellow-vault-meta">
+          <span>Stored records: <strong id="home-vault-count">0</strong></span>
+        </div>
+      </div>
+
+      <!-- Clean 3-tile row -->
+      <div class="quick-row">
+        <button class="quick-tile" id="home-read-aloud-btn" type="button">
+          <div>
+            <div class="quick-tile-title">Read Options Aloud</div>
+            <div class="quick-tile-sub">Voice guidance for seniors</div>
+          </div>
+        </button>
+        <button class="quick-tile" data-goto="search" type="button">
+          <div>
+            <div class="quick-tile-title">Search Hospitals</div>
+            <div class="quick-tile-sub">Check passed parameters &amp; beds</div>
+          </div>
+        </button>
+        <button class="quick-tile" data-goto="police" type="button">
+          <div>
+            <div class="quick-tile-title">Police Green Corridor</div>
+            <div class="quick-tile-sub">Clear choked junctions (no PII)</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ 2. CRITICAL AUTO-ROUTE & LIVE AMBULANCE ============ -->
+    <section id="view-critical" class="view">
+      <div class="back-row">
+        <button class="btn btn-white btn-sm" data-goto="home" type="button">← Back to Home</button>
+        <span class="tag tag-red">AUTO-ROUTE: NO HOSPITAL PICK NEEDED</span>
+      </div>
+
+      <div class="card card-red" id="critical-setup-card">
+        <h3>🚨 Select Emergency Type (Defaults to Cardiac / Critical)</h3>
+        <div class="etype-grid" id="etype-grid">
+          <button type="button" class="etype-btn selected" data-etype="cardiac">❤️ Cardiac / Severe Chest Pain</button>
+          <button type="button" class="etype-btn" data-etype="stroke">🧠 Stroke / Slurred Speech</button>
+          <button type="button" class="etype-btn" data-etype="trauma">🩸 Major Accident / Bleeding</button>
+          <button type="button" class="etype-btn" data-etype="obstetric">🤰 Emergency Pregnancy</button>
+          <button type="button" class="etype-btn" data-etype="burn">🔥 Severe Burn</button>
+          <button type="button" class="etype-btn" data-etype="general_critical">🚑 Unconscious / Other Critical</button>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label for="crit-origin">Pickup Area (Mumbai)</label>
+            <select id="crit-origin">
+              <option value="19.0178,72.8478,Dadar East, Mumbai">Dadar East, Mumbai</option>
+              <option value="19.0596,72.8295,Bandra West, Mumbai">Bandra West, Mumbai</option>
+              <option value="19.0760,72.8777,Kurla West, Mumbai">Kurla West, Mumbai</option>
+              <option value="19.1197,72.8464,Andheri Station, Mumbai">Andheri Station, Mumbai</option>
+              <option value="19.0728,72.8826,Chembur, Mumbai">Chembur, Mumbai</option>
+            </select>
+          </div>
+          <div>
+            <label for="crit-allergies">Known Allergies (Sent to ER)</label>
+            <input id="crit-allergies" type="text" value="Penicillin" />
+          </div>
+        </div>
+        <div class="btn-group">
+          <button id="dispatch-critical-btn" class="btn btn-red" type="button">🚨 Call 108 Ambulance &amp; Auto-Route Now</button>
+        </div>
+      </div>
+
+      <div id="critical-active-area" style="display:none;">
+        <!-- BED CONFIRMATION NOTIFICATION (SHOWN ONCE HOSPITAL CONFIRMS) -->
+        <div id="crit-confirm-banner" class="confirm-banner" style="display:none;">
+          <h3 id="crit-confirm-title">Bed Confirmed — You may head towards the hospital</h3>
+          <div id="crit-confirm-sub" style="font-size:15.5px;font-weight:600;"></div>
+        </div>
+
+        <!-- CONFIRMED HOSPITAL LIVE DASHBOARD (SHOWN AFTER CONFIRMATION) -->
+        <div id="confirmed-hospital-dashboard" class="confirmed-dashboard" style="display:none;">
+          <div class="confirmed-dashboard-hdr">
+            <div>
+              <span class="tag tag-green">Confirmed Hospital Dashboard</span>
+              <h3 id="chd-name" style="margin:6px 0 2px;">Lilavati Hospital</h3>
+              <div id="chd-meta" class="muted"></div>
+            </div>
+            <div style="text-align:right;">
+              <div class="muted" style="font-size:12px;font-weight:700;">ASSIGNED BED</div>
+              <div id="chd-bed" style="font-size:20px;font-weight:800;color:#166534;">--</div>
+            </div>
+          </div>
+          <div class="bed-summary-strip">
+            <div class="bed-mini"><div class="num" id="chd-cc">--</div><div class="cap">Cardiology Casualty Beds</div></div>
+            <div class="bed-mini"><div class="num" id="chd-icu">--</div><div class="cap">ICU Beds Free</div></div>
+            <div class="bed-mini"><div class="num" id="chd-er">--</div><div class="cap">ER Beds Free</div></div>
+            <div class="bed-mini"><div class="num" id="chd-vent">--</div><div class="cap">Ventilators Free</div></div>
+          </div>
+          <div id="chd-specialists" style="margin-top:12px;font-size:14px;"></div>
+        </div>
+
+        <div class="status-banner">
+          <div>
+            <div style="font-size:13px;font-weight:800;letter-spacing:0.04em;">
+              <span class="pulse-dot"></span>&nbsp; AMBULANCE DISPATCHED • LIVE BOARDING-TO-DOOR STREAM
+            </div>
+            <h2 id="crit-banner-title">Auto-Routed to Hospital A</h2>
+            <div id="crit-banner-sub" style="font-size:15px;opacity:0.95;"></div>
+          </div>
+          <div class="btn-group">
+            <a id="tel-108-link" href="tel:108" class="btn btn-yellow btn-sm">📞 Call 108</a>
+            <button id="police-req-btn" class="btn btn-white btn-sm" type="button">👮 Green Corridor</button>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div>
+            <div id="critical-map" class="map-box" aria-label="Live ambulance route map"></div>
+
+            <div class="card">
+              <h4>Dual-Locked Routing (Primary A + Backup B)</h4>
+              <div class="kpi-row">
+                <div class="kpi-box">
+                  <div class="val" id="crit-eta">--</div>
+                  <div class="lbl">ETA Band (Traffic)</div>
+                </div>
+                <div class="kpi-box">
+                  <div class="val" id="crit-dist">--</div>
+                  <div class="lbl">Est. Distance</div>
+                </div>
+                <div class="kpi-box status-warn" id="crit-accept-box">
+                  <div class="val" id="crit-accept">Pending ER</div>
+                  <div class="sub" id="crit-accept-sub">Waiting confirmation</div>
+                  <div class="lbl">Hospital ER Status</div>
+                </div>
+                <div class="kpi-box">
+                  <div class="val" id="crit-score">--</div>
+                  <div class="lbl">Readiness Score</div>
+                </div>
+              </div>
+              <p id="crit-primary-details" class="muted"></p>
+              <div id="crit-hazards"></div>
+
+              <hr style="border:none;border-top:1.5px solid #E5E7EB;margin:16px 0;" />
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                <div>
+                  <strong>Hot Standby (Hospital B):</strong> <span id="crit-backup-name">--</span>
+                  <div class="muted" id="crit-backup-eta">--</div>
+                </div>
+                <button id="pivot-btn" class="btn btn-red btn-sm" type="button">
+                  🔁 Pivot to Backup B
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card card-yellow">
+              <h4>🔒 Share Encrypted Medical History with ER</h4>
+              <p class="muted" style="margin-top:0;color:#451A03;">
+                Grant a time-limited emergency share of your encrypted gallery records so doctors see your history before arrival.
+              </p>
+              <button id="share-vault-btn" class="btn btn-dark btn-sm" type="button">Share Vault Records to ER</button>
+              <div id="share-vault-status" style="margin-top:8px;font-weight:700;color:#451A03;"></div>
+            </div>
+
+            <div class="card">
+              <h4>📡 Live Ambulance Vitals Stream</h4>
+              <p class="muted" style="margin-top:0;">
+                Shared continuously with the receiving hospital from boarding.
+              </p>
+              <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+                <div>
+                  <label for="vital-bp">BP</label>
+                  <input id="vital-bp" type="text" value="102/66" />
+                </div>
+                <div>
+                  <label for="vital-spo2">SpO₂ (%)</label>
+                  <input id="vital-spo2" type="number" value="95" />
+                </div>
+                <div>
+                  <label for="vital-hr">Heart Rate</label>
+                  <input id="vital-hr" type="number" value="104" />
+                </div>
+                <div>
+                  <label for="vital-note">Note / Care Given</label>
+                  <input id="vital-note" type="text" value="O2 started 4L/min, IV access secured" />
+                </div>
+              </div>
+              <button id="push-vital-btn" class="btn btn-red btn-sm" type="button">Push Live Update to ER</button>
+              <ul id="crit-vitals-list" class="log-list" style="margin-top:10px;"></ul>
+            </div>
+
+            <div class="card">
+              <h4>Case Timeline</h4>
+              <ul id="crit-events-list" class="log-list"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. NON-CRITICAL EXPECTED EXPENSES SCREEN ============ -->
+    <section id="view-noncritical" class="view">
+      <div class="back-row">
+        <button class="btn btn-white btn-sm" data-goto="home" type="button">← Back to Home</button>
+        <span class="tag tag-green">FAMILY BUDGET &amp; EXPECTED EXPENSES</span>
+      </div>
+
+      <div class="card card-red">
+        <h2 style="margin-top:0;">Compare Expected Expenses at Neighboring Hospitals</h2>
+        <p class="muted">Adjust your injury type, budget, distance, and scheme to choose calmly.</p>
+        <div class="form-grid">
+          <div>
+            <label for="nc-injury">Reason / Injury Type</label>
+            <select id="nc-injury"></select>
+          </div>
+          <div>
+            <label for="nc-budget">Max Budget (₹)</label>
+            <select id="nc-budget">
+              <option value="2000">Up to ₹2,000 (Public / BMC)</option>
+              <option value="10000">Up to ₹10,000</option>
+              <option value="25000" selected>Up to ₹25,000</option>
+              <option value="50000">Up to ₹50,000</option>
+              <option value="200000">Any Budget</option>
+            </select>
+          </div>
+          <div>
+            <label for="nc-radius">Max Distance</label>
+            <select id="nc-radius">
+              <option value="5">Within 5 km</option>
+              <option value="10">Within 10 km</option>
+              <option value="18" selected>Within 18 km</option>
+            </select>
+          </div>
+          <div>
+            <label for="nc-scheme">Scheme / Insurance</label>
+            <select id="nc-scheme">
+              <option value="">All Hospitals</option>
+              <option value="MJPJAY">MJPJAY Eligible</option>
+              <option value="PM-JAY">Ayushman Bharat PM-JAY</option>
+              <option value="Cashless">Cashless TPA / Insurance</option>
+            </select>
+          </div>
+        </div>
+        <button id="nc-search-btn" class="btn btn-red" type="button">Update Hospital Comparison</button>
+      </div>
+
+      <div id="nc-tests-box" class="card card-yellow" style="display:none;">
+        <h3 style="margin-top:0;">🧪 Recommended Tests Before This Visit / Non-Critical Surgery</h3>
+        <p class="muted" style="margin-top:0;color:#451A03;">Prepare these tests beforehand and store your reports safely in the Yellow Encrypted Gallery. Always confirm the final list with your doctor or surgeon.</p>
+        <ul id="nc-tests-list" style="margin:6px 0 0;padding-left:22px;font-weight:600;color:#451A03;"></ul>
+      </div>
+
+      <p id="nc-disclaimer" class="muted" style="font-weight:700;"></p>
+      <div id="nc-results"></div>
+    </section>
+
+    <!-- ============ 3B. SEARCH HOSPITALS & PARAMETER MATCH SCORECARD ============ -->
+    <section id="view-search" class="view">
+      <div class="back-row">
+        <button class="btn btn-white btn-sm" data-goto="home" type="button">← Back to Home</button>
+        <span class="tag tag-blue">PARAMETER MATCH SCORECARD</span>
+      </div>
+
+      <div class="card card-red">
+        <h2 style="margin-top:0;">🔍 Search Hospitals &amp; Check Passed Parameters</h2>
+        <p class="muted">See exactly how many clinical, bed, scheme, and readiness parameters each hospital passes before you decide.</p>
+        <div class="form-grid">
+          <div>
+            <label for="srch-q">Hospital Name, Area, or Ward</label>
+            <input id="srch-q" type="text" placeholder="e.g., KEM, Bandra, Sion, Lilavati, K/West..." />
+          </div>
+          <div>
+            <label for="srch-req">Condition / Surgery Requirement</label>
+            <select id="srch-req">
+              <option value="basic_er,xray,blood_bank,icu">Non-Critical Surgery / Ortho</option>
+              <option value="cath_lab,icu,blood_bank">Cardiac / Heart Care</option>
+              <option value="neuro_ct,icu">Stroke / Neuro Care</option>
+              <option value="level1_trauma,blood_bank,icu">Major Trauma / Accident</option>
+              <option value="obstetric_nicu,blood_bank">Maternity / Obstetric</option>
+              <option value="burn_unit,icu">Burn Care</option>
+            </select>
+          </div>
+          <div>
+            <label for="srch-scheme">Must Accept Scheme (Optional)</label>
+            <select id="srch-scheme">
+              <option value="">Any Scheme</option>
+              <option value="MJPJAY">MJPJAY</option>
+              <option value="PM-JAY">PM-JAY</option>
+              <option value="Cashless">Cashless TPA</option>
+            </select>
+          </div>
+        </div>
+        <button id="srch-btn" class="btn btn-red" type="button">Search &amp; Score Hospitals</button>
+      </div>
+
+      <div id="srch-results"></div>
+    </section>
+
+    <!-- ============ 4. HOSPITAL ER LIVE BOARD ============ -->
+    <section id="view-hospital" class="view">
+      <div class="back-row">
+        <h2 style="margin:0;">🏥 Hospital ER &amp; Live Incoming Feed</h2>
+        <button class="btn btn-white btn-sm" id="hosp-refresh-btn" type="button">↻ Refresh Board</button>
+      </div>
+
+      <div id="er-incoming-panel" class="card card-red">
+        <h3>Incoming Patient (Live From Ambulance Boarding)</h3>
+        <div id="er-incoming-content" class="muted">
+          No active critical ambulance right now. Go to <strong>Home → CRITICAL</strong> to test live boarding-to-door sharing.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Mumbai Hospital Classification &amp; Live Bed Board</h3>
+        <p class="muted">Real BMC/OSM locations with simulated bed counts, specialist status, and confidence tiers.</p>
+        <div id="hospital-board-grid" class="hosp-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 5. POLICE TRAFFIC COORDINATION VIEW ============ -->
+    <section id="view-police" class="view">
+      <div class="back-row">
+        <h2 style="margin:0;">👮 Mumbai Police — Green Corridor Console</h2>
+        <span class="tag tag-blue">PRIVACY PROTECTED: ZERO PATIENT PII</span>
+      </div>
+      <div id="police-map" class="map-box" aria-label="Police green corridor route map"></div>
+      <div id="police-requests-area"></div>
+    </section>
+
+    <!-- ============ 6. ENCRYPTED YELLOW MEDICAL HISTORY GALLERY ============ -->
+    <section id="view-vault" class="view">
+      <div class="back-row">
+        <button class="btn btn-white btn-sm" data-goto="home" type="button">← Back to Home</button>
+        <span class="lock-pill">CLIENT-SIDE AES-256-GCM • BREACH-PROOF</span>
+      </div>
+
+        <div class="card card-yellow">
+          <h2 style="margin-top:0;">My Medical History Gallery</h2>
+          <p style="margin-top:0;font-weight:500;color:#451A03;">
+            Store, view, and download your prescriptions, photos, and reports. Every file is encrypted with your passphrase before upload.
+          </p>
+
+        <div class="vault-row-1">
+          <div>
+            <label for="vault-pass">Secret Passphrase</label>
+            <input id="vault-pass" type="password" placeholder="e.g., family2026" value="family2026" />
+            <div class="field-hint">Never leaves your device</div>
+          </div>
+          <div>
+            <label for="vault-title">Report Title</label>
+            <input id="vault-title" type="text" placeholder="e.g., ECG Report / Blood Test" />
+          </div>
+          <div>
+            <label for="vault-type">Document Type</label>
+            <select id="vault-type">
+              <option value="prescription">Prescription</option>
+              <option value="lab_report">Lab / Blood Report</option>
+              <option value="xray_scan">X-Ray / CT / MRI Scan</option>
+              <option value="ecg">ECG / Cardiac Record</option>
+              <option value="discharge">Discharge Summary</option>
+            </select>
+          </div>
+          <div>
+            <label for="vault-date">Record Date</label>
+            <input id="vault-date" type="date" />
+          </div>
+        </div>
+        <div class="vault-row-2">
+          <div>
+            <label for="vault-notes">Doctor Notes / Key Summary</label>
+            <textarea id="vault-notes" rows="2" placeholder="e.g., BP meds updated, Penicillin allergy confirmed"></textarea>
+          </div>
+          <div>
+            <label for="vault-file">Attach Photo / Report (Optional)</label>
+            <div class="file-drop-box">
+              <input id="vault-file" type="file" accept="image/*,.pdf,.txt" />
+              <div class="field-hint">Supports JPG, PNG, PDF, or TXT (max 4 MB)</div>
+            </div>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button id="vault-save-btn" class="btn btn-dark" type="button">Encrypt &amp; Save</button>
+          <button id="vault-unlock-btn" class="btn btn-yellow" type="button">Decrypt &amp; View All</button>
+          <button id="vault-breach-btn" class="btn btn-red" type="button">Breach Test (Server DB)</button>
+        </div>
+      </div>
+
+      <div id="breach-panel" class="card" style="display:none;border-color:#111827;">
+        <h3>🕵️ Simulated Database Breach View</h3>
+        <p class="muted">Direct output from <code>GET /api/vault/breach-dump</code> — zero plaintext titles, notes, or images exist on the server.</p>
+        <div id="breach-dump-box" class="cipher-box"></div>
+      </div>
+
+      <div id="vault-gallery" class="vault-grid"></div>
+    </section>
+
+    <!-- ============ 7. SIMULATION & DATA DISCLOSURE ============ -->
+    <section id="view-demo" class="view">
+      <h2 style="margin-top:0;">⚙️ Simulation Controls &amp; Audit Log</h2>
+      <div class="card card-red">
+        <h3>Trigger Live Mumbai Scenarios (Hackathon Demo)</h3>
+        <div class="btn-group">
+          <button class="btn btn-yellow sim-btn" data-sim="hindmata_flood" type="button">🌧️ Toggle Hindmata Flooding</button>
+          <button class="btn btn-yellow sim-btn" data-sim="weh_jam" type="button">🚗 Toggle WEH Jam</button>
+          <button class="btn btn-yellow sim-btn" data-sim="jvlr_jam" type="button">🚧 Toggle JVLR Gridlock</button>
+          <button class="btn btn-red sim-btn" data-sim="icu_full_primary" type="button">🛏️ Last ICU Bed Taken (Hospital A)</button>
+          <button class="btn btn-dark sim-btn" data-sim="reset" type="button">↻ Reset Demo Data</button>
+        </div>
+        <p id="sim-status" class="muted" style="margin-top:12px;font-weight:700;"></p>
+      </div>
+
+      <div class="card">
+        <h3>Real vs. Simulated Data Transparency</h3>
+        <ul>
+          <li><strong>REAL:</strong> Mumbai hospital names, wards, and coordinates mapped from BMC/MCGM &amp; OpenStreetMap.</li>
+          <li><strong>REAL:</strong> OpenStreetMap tiles &amp; OSRM road routing (graceful fallback polyline if offline).</li>
+          <li><strong>REAL:</strong> Client-side <code>AES-256-GCM</code> + <code>PBKDF2</code> encryption in your browser for the Yellow Vault.</li>
+          <li><strong>SIMULATED:</strong> Live bed/ICU/ventilator counts, specialists, traffic/flood alerts, police actions, and synthetic vitals.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Immutable System Audit Log</h3>
+        <ul id="audit-log-list" class="log-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ MOBILE BOTTOM NAV (<= 768px) ============ -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <button class="mob-nav-btn active" data-view="home" type="button"><span class="ico">🏠</span><span>Home</span></button>
+    <button class="mob-nav-btn" data-view="search" type="button"><span class="ico">🔍</span><span>Search</span></button>
+    <button class="mob-nav-btn" data-view="police" type="button"><span class="ico">👮</span><span>Police</span></button>
+    <button class="mob-nav-btn" data-view="vault" type="button"><span class="ico">🔒</span><span>Vault</span></button>
+    <a class="mob-nav-btn" href="hospital.html" style="text-decoration:none;"><span class="ico">🏥</span><span>ER App</span></a>
+  </nav>
+
+  <!-- ============ SINGLE FLOATING AI HELPER CHATBOT ============ -->
+  <button id="chat-fab" class="chat-fab" type="button" aria-label="Open Helper Chatbot">
+    <span>Helper Chat</span>
+  </button>
+
+  <aside id="chat-drawer" class="chat-drawer" aria-label="AI Health Helper Chatbot">
+    <div class="chat-header">
+      <span>Health Helper</span>
+      <button id="chat-close-btn" class="btn btn-white btn-sm" style="min-height:36px;padding:4px 10px;" type="button">✕</button>
+    </div>
+    <div id="chat-messages" class="chat-messages">
+      <div class="chat-bubble bot">
+        Namaste! I can help you in simple language with emergencies, hospital expenses, PM-JAY / MJPJAY schemes, or your encrypted Yellow Medical Gallery.
+      </div>
+    </div>
+    <div class="chat-quick">
+      <button class="chat-chip" data-q="Which tests should I do before leg surgery?">Pre-surgery tests?</button>
+      <button class="chat-chip" data-q="Which hospitals accept PM-JAY?">PM-JAY hospitals?</button>
+      <button class="chat-chip" data-q="How much does a fracture cost?">Expected costs?</button>
+      <button class="chat-chip" data-q="Is my medical gallery safe from hackers?">Is vault safe?</button>
+    </div>
+    <div class="chat-input-row">
+      <input id="chat-input" type="text" placeholder="Type your question..." />
+      <button id="chat-send-btn" class="btn btn-red btn-sm" type="button">Send</button>
+    </div>
+  </aside>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="crypto.js"></script>
+  <script src="app.js"></script>
+
+  <!-- Full-size Photo Viewer Modal -->
+  <div id="photo-modal" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.88);z-index:3000;align-items:center;justify-content:center;padding:20px;cursor:zoom-out;">
+    <div onclick="event.stopPropagation()" style="max-width:92vw;max-height:90vh;background:#FFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <strong id="photo-modal-title" style="font-size:16px;">Report Preview</strong>
+        <div style="display:flex;gap:8px;">
+          <a id="photo-modal-dl" class="btn btn-navy btn-sm" download style="background:#1E3A5F;color:#FFF;text-decoration:none;">Download</a>
+          <button class="btn btn-outline btn-sm" type="button" onclick="document.getElementById('photo-modal').style.display='none'">Close</button>
+        </div>
+      </div>
+      <img id="photo-modal-img" alt="Full size medical report" style="max-width:86vw;max-height:76vh;object-fit:contain;border-radius:8px;" />
+    </div>
+  </div>
+</body>
+</html>
