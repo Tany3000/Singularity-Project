@@ -898,7 +898,7 @@
     }
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(
-      "Welcome to Mumbai Emergency Route. Tap the big red Critical button to call a 108 ambulance and automatically get routed to the best ready hospital. Tap Non-Critical to compare hospital expenses within your budget. Your encrypted medical reports are in the highlighted yellow box."
+      "Welcome to MediResQ. Tap the big red Critical button to call a 108 ambulance and automatically get routed to the best ready hospital. Tap Non-Critical to compare hospital expenses within your budget. Your encrypted medical reports are in the highlighted yellow box."
     );
     utter.rate = 0.92;
     window.speechSynthesis.speak(utter);

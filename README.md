@@ -1,4 +1,4 @@
-# Mumbai Golden-Hour Emergency Routing App
+# MediResQ
 
 A senior-citizen-friendly, full-stack hackathon prototype for **readiness-aware ambulance routing, pre-arrival hospital coordination, Mumbai Police green corridors, budget-aware non-critical care, AI helper chatbot, and zero-knowledge encrypted medical history storage**.
 

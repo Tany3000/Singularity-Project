@@ -480,7 +480,7 @@ async function requestHandler(req, res) {
     if (pathname === "/api/health" && req.method === "GET") {
       return sendJson(res, 200, {
         ok: true,
-        service: "Mumbai Emergency Routing API",
+        service: "MediResQ API",
         data_disclosure: {
           real: ["BMC/MCGM hospital names, wards & coordinates (OSM)", "OpenStreetMap map tiles", "OSRM public routing engine"],
           simulated: ["Live ICU/ER beds & specialist feed", "Traffic/flood overlays", "Police green-corridor actions", "Sample vitals & synthetic records"],
@@ -1208,7 +1208,7 @@ const server = http.createServer(requestHandler);
 
 if (require.main === module) {
   server.listen(PORT, () => {
-    console.log(`\n🚑 Mumbai Emergency Routing Server running at http://localhost:${PORT}`);
+    console.log(`\n🚑 MediResQ Server running at http://localhost:${PORT}`);
     console.log(`   API Health:   http://localhost:${PORT}/api/health`);
     console.log(`   Zero-Install: Works with Node.js >=18 (no npm install needed)\n`);
   });

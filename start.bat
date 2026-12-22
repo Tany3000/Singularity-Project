@@ -1,5 +1,5 @@
 @echo off
-title Mumbai Emergency Routing App
+title MediResQ
 cd /d "%~dp0"
 where node >nul 2>nul
 if %errorlevel%==0 (
