@@ -4,21 +4,7 @@ A senior-citizen-friendly, full-stack hackathon prototype for **readiness-aware 
 
 ## Quick Start (Zero Install!)
 
-Double-click **`start.bat`** (Windows), or run one of these from `d:\Hackathon`:
-
-### Option A — Node.js (>=18, zero npm dependencies)
-```powershell
-node backend\server.js
-```
-Then open **http://localhost:3000**
-
-### Option B — Built-in Windows PowerShell (No Node.js needed)
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "backend\server.ps1" -Port 3000
-```
-Then open **http://localhost:3000**
-
----
+click on the link :https://singularity-project-frontend.vercel.app/
 
 ## Key Features Built
 1. **Opening 2-Option Screen (Senior-Friendly, Red & White High Contrast)**
